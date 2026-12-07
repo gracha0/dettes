@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <title>Dettes</title>
-  <meta name="theme-color" content="#f4f4f7">
+  <meta name="theme-color" content="#f2f3f5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <!-- Barre d'état iOS : « default » = iOS choisit lui-même un texte lisible (noir sur clair, blanc sur sombre, selon l'iPhone).
-       « black-translucent » écrivait TOUJOURS en blanc, illisible en thème clair. Le fondu avec l'app est fait par un dégradé (.sa body::before). -->
+  <!-- Barre d'état iOS : « default » + theme-color = fond de l'écran affiché (mis à jour par sbSync) → barre fondue dans l'app,
+       texte noir sur fond clair, blanc sur fond sombre. « black-translucent » écrivait TOUJOURS en blanc, illisible en thème clair. -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Dettes">
   <link rel="manifest" href="manifest.webmanifest">
@@ -20,11 +20,9 @@ try {
   const c = JSON.parse(localStorage.getItem("dg_cache")), t = c && c.set && c.set.theme || "auto", d = t === "dark" || t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme = d ? "dark" : "light";
   if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("sa");
-  /* Couleur de la barre d'état dessinée par iOS (suit l'apparence de l'iPhone, pas le thème de l'app) */
-  const sd = matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.style.setProperty("--sbar", sd ? "#000" : "#fff");
+  /* Barre d'état = couleur de fond de l'écran, dans le thème de l'APP : iOS y met alors un texte noir (fond clair) ou blanc (fond sombre) */
   const mt = document.querySelector("meta[name=theme-color]");
-  if (mt && document.documentElement.classList.contains("sa")) mt.setAttribute("content", sd ? "#000000" : "#ffffff");
+  if (mt) mt.setAttribute("content", d ? "#101014" : "#f2f3f5");
 } catch (e) {
 }
 </script>
@@ -1210,19 +1208,16 @@ button.ck {
 html[data-theme=dark] {
   color-scheme: dark;
 }
-/* Fondu sous la barre d'état (app installée) : part de la couleur de la barre iOS (--sbar) et s'efface dans la page.
-   Au-dessus de la vue immersive (z-index 80) ; ne capte aucun toucher. Si un jour la barre redevient transparente,
-   --st couvre aussi la zone de l'heure. */
 .sa body::before {
   content: "";
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: calc(var(--st) + 18px);
+  height: var(--st);
   pointer-events: none;
-  z-index: 85;
-  background: linear-gradient(var(--sbar, var(--pg)) 0, var(--sbar, var(--pg)) var(--st), transparent);
+  z-index: 60;
+  background: var(--pg);
 }
 body {
   padding-bottom: calc(112px + var(--sb));
@@ -5296,12 +5291,15 @@ function briefOpen() {
     <div class="br-main"><span class="br-o">${L("Bonjour", "Hello")}${S.set.nom ? " " + esc(S.set.nom) : ""},</span><h1 class="br-h">${head}</h1>${card}
     <button class="br-cta" data-a="brcta">${top ? L("Commencer", "Start") : L("Voir mon accueil", "See my home")}</button><button class="br-l" data-a="brclose">${L("Plus tard", "Later")}</button></div>`;
   document.body.appendChild(el);
+  sbSync();
   requestAnimationFrame(() => el.classList.add("on"));
 }
 function closeBrief(quiet) {
   const el = $("#brief");
   if (!el) return;
   el.classList.remove("on");
+  el.dataset.closing = "1";
+  sbSync();
   setTimeout(() => el.remove(), 320);
   if (quiet) return;
   try { localStorage.setItem("dg_brief_last", today()); if (!localStorage.getItem("dg_brief_hint")) { localStorage.setItem("dg_brief_hint", "1"); setTimeout(() => toast(L("Touche ton conseiller pour revoir ce point", "Tap your advisor to see this again")), 500); } } catch (e) {}
@@ -6439,11 +6437,19 @@ function applyTheme() {
   if (!de) return;
   const d = t === "dark" || t === "auto" && typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches;
   de.dataset.theme = d ? "dark" : "light";
-  /* Barre d'état : en app installée, iOS la peint en blanc (iPhone clair) ou noir (iPhone sombre) ; --sbar sert au dégradé de fondu */
-  const sd = typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches, sa = de.classList && de.classList.contains("sa");
-  if (de.style && de.style.setProperty) de.style.setProperty("--sbar", sd ? "#000" : "#fff");
-  const mt = document.querySelector("meta[name=theme-color]");
-  if (mt && mt.setAttribute) mt.setAttribute("content", sa ? (sd ? "#000000" : "#ffffff") : d ? "#101014" : "#f4f4f7");
+  sbSync();
+}
+/* Barre d'état fondue : theme-color = couleur de fond réellement affichée (vue immersive si ouverte, sinon la page).
+   Appelée à chaque rendu, à l'ouverture et à la fermeture de la vue immersive. */
+function sbSync() {
+  try {
+    const mt = document.querySelector("meta[name=theme-color]");
+    if (!mt || !document.body || typeof getComputedStyle === "undefined") return;
+    const br = document.getElementById("brief"), live = br && !br.classList.contains("off") && br.dataset.closing !== "1";
+    let c = getComputedStyle(live ? br : document.body).backgroundColor;
+    if (!c || c === "transparent" || /rgba\(.*,\s*0\)$/.test(c)) c = getComputedStyle(document.documentElement).backgroundColor;
+    if (c && c !== "transparent" && mt.getAttribute("content") !== c) mt.setAttribute("content", c);
+  } catch (e) {}
 }
 // === RENDU ET ÉVÉNEMENTS ===
 
@@ -6453,6 +6459,7 @@ function render() {
   cacheSave();
   if (S.sh && S.sh.length) shareSoon();
   applyTheme();
+  requestAnimationFrame(sbSync);
   document.documentElement.lang = S.set.lang === "en" ? "en" : "fr";
   const gr = ["home", "shop", "exp", "debts", "set"].includes(S.tab);
   if (document.body) {
