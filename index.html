@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <title>Dettes</title>
-  <meta name="theme-color" content="#f2f3f5">
+  <meta name="theme-color" content="#f2f3f5" id="tc">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <!-- Barre d'état iOS : « default » + theme-color = fond de l'écran affiché (mis à jour par sbSync) → barre fondue dans l'app,
-       texte noir sur fond clair, blanc sur fond sombre. « black-translucent » écrivait TOUJOURS en blanc, illisible en thème clair. -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <!-- Barre d'état : même méthode que Kobo. Page sous la barre (black-translucent) et theme-color = fond affiché
+       dans le thème de l'APP (sbSync) : iOS en déduit un texte noir (fond clair) ou blanc (fond sombre). -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dettes">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -6439,8 +6439,9 @@ function applyTheme() {
   de.dataset.theme = d ? "dark" : "light";
   sbSync();
 }
-/* Barre d'état fondue : theme-color = couleur de fond réellement affichée (vue immersive si ouverte, sinon la page).
-   Appelée à chaque rendu, à l'ouverture et à la fermeture de la vue immersive. */
+/* Barre d'état fondue (méthode Kobo) : theme-color = couleur de fond réellement affichée (vue immersive si ouverte, sinon la page),
+   dans le thème de l'app. Appelée à chaque rendu, à l'ouverture/fermeture de la vue immersive et quand l'iPhone change d'apparence. */
+if (typeof matchMedia !== "undefined") { try { const mq = matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener && mq.addEventListener("change", () => { if ((S.set.theme || "auto") === "auto") render(); else sbSync(); }); } catch (e) {} }
 function sbSync() {
   try {
     const mt = document.querySelector("meta[name=theme-color]");
@@ -6448,6 +6449,8 @@ function sbSync() {
     const br = document.getElementById("brief"), live = br && !br.classList.contains("off") && br.dataset.closing !== "1";
     let c = getComputedStyle(live ? br : document.body).backgroundColor;
     if (!c || c === "transparent" || /rgba\(.*,\s*0\)$/.test(c)) c = getComputedStyle(document.documentElement).backgroundColor;
+    const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || "");
+    if (m) c = "#" + [m[1], m[2], m[3]].map((x) => (+x).toString(16).padStart(2, "0")).join("");
     if (c && c !== "transparent" && mt.getAttribute("content") !== c) mt.setAttribute("content", c);
   } catch (e) {}
 }
