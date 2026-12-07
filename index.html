@@ -7,7 +7,9 @@
   <meta name="theme-color" content="#f4f4f7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Barre d'état iOS : « default » = iOS choisit lui-même un texte lisible (noir sur clair, blanc sur sombre, selon l'iPhone).
+       « black-translucent » écrivait TOUJOURS en blanc, illisible en thème clair. Le fondu avec l'app est fait par un dégradé (.sa body::before). -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Dettes">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -18,6 +20,11 @@ try {
   const c = JSON.parse(localStorage.getItem("dg_cache")), t = c && c.set && c.set.theme || "auto", d = t === "dark" || t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.dataset.theme = d ? "dark" : "light";
   if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) document.documentElement.classList.add("sa");
+  /* Couleur de la barre d'état dessinée par iOS (suit l'apparence de l'iPhone, pas le thème de l'app) */
+  const sd = matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.style.setProperty("--sbar", sd ? "#000" : "#fff");
+  const mt = document.querySelector("meta[name=theme-color]");
+  if (mt && document.documentElement.classList.contains("sa")) mt.setAttribute("content", sd ? "#000000" : "#ffffff");
 } catch (e) {
 }
 </script>
@@ -1203,16 +1210,19 @@ button.ck {
 html[data-theme=dark] {
   color-scheme: dark;
 }
+/* Fondu sous la barre d'état (app installée) : part de la couleur de la barre iOS (--sbar) et s'efface dans la page.
+   Au-dessus de la vue immersive (z-index 80) ; ne capte aucun toucher. Si un jour la barre redevient transparente,
+   --st couvre aussi la zone de l'heure. */
 .sa body::before {
   content: "";
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: var(--st);
+  height: calc(var(--st) + 18px);
   pointer-events: none;
-  z-index: 60;
-  background: var(--pg);
+  z-index: 85;
+  background: linear-gradient(var(--sbar, var(--pg)) 0, var(--sbar, var(--pg)) var(--st), transparent);
 }
 body {
   padding-bottom: calc(112px + var(--sb));
@@ -6429,8 +6439,11 @@ function applyTheme() {
   if (!de) return;
   const d = t === "dark" || t === "auto" && typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches;
   de.dataset.theme = d ? "dark" : "light";
+  /* Barre d'état : en app installée, iOS la peint en blanc (iPhone clair) ou noir (iPhone sombre) ; --sbar sert au dégradé de fondu */
+  const sd = typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches, sa = de.classList && de.classList.contains("sa");
+  if (de.style && de.style.setProperty) de.style.setProperty("--sbar", sd ? "#000" : "#fff");
   const mt = document.querySelector("meta[name=theme-color]");
-  if (mt && mt.setAttribute) mt.setAttribute("content", d ? "#101014" : "#f4f4f7");
+  if (mt && mt.setAttribute) mt.setAttribute("content", sa ? (sd ? "#000000" : "#ffffff") : d ? "#101014" : "#f4f4f7");
 }
 // === RENDU ET ÉVÉNEMENTS ===
 
