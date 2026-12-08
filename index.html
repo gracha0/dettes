@@ -2548,30 +2548,36 @@ body.srting{overscroll-behavior:none;cursor:grabbing}
 .mc-del svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mg-del{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--rd)}
 /* calculateur du jour (accueil) et son bilan (Budget) */
-.calc{margin-top:10px;background:var(--hc);border-radius:16px;padding:16px 18px 18px}
+:root{--tile:#ebecf0;--tmu:#5d606b}html[data-theme=dark]{--tile:#2b2b33;--tmu:#a6a8b3}
+.calc{margin:0 0 8px;background:var(--hc);border-radius:16px;padding:16px 18px 18px}
 .cl-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:500}
-.cl-chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.cl-chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--tile);color:var(--ink)}
 .cl-main{display:block;width:100%;text-align:left;margin-top:10px;color:var(--ink)}
 .cl-big{display:flex;align-items:baseline;gap:8px;font-size:var(--big);font-weight:800;letter-spacing:-.5px;line-height:1.15}
 .cl-big em{font-style:normal;font-size:13px;font-weight:500;letter-spacing:0}
-.cl-sub{display:block;font-size:12px;color:var(--mu);line-height:1.4;margin-top:4px}
+.cl-sub{display:block;font-size:12px;color:var(--tmu);line-height:1.4;margin-top:4px}
 .cl-bar{display:flex;gap:4px;width:100%;height:10px;margin:14px 0 14px;padding:0}
 .cl-bar i{display:block;min-width:6px;height:100%;border-radius:99px}
 .cl-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cl-t{display:block;text-align:left;border-radius:14px;padding:12px 13px;background:var(--soft);color:var(--ink);min-width:0}
-.cl-t small{display:block;font-size:12px;color:var(--mu)}
+.cl-t{display:block;text-align:left;border-radius:14px;padding:12px 13px;background:var(--tile);color:var(--ink);min-width:0}
+.cl-t small{display:block;font-size:12px;color:var(--tmu)}
 .cl-t b{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-t em{display:block;font-style:normal;font-size:11px;color:var(--mu);margin-top:2px}
-.cl-t.on{background:var(--ink);color:var(--bg)}.cl-t.on small,.cl-t.on em{color:var(--bg);opacity:.7}.cl-t.on em.rd{opacity:1;color:#ff8a80}
-.cl-cta{display:block;width:100%;text-align:center;font-size:13px;font-weight:600;padding:11px;border-radius:12px;background:var(--soft);color:var(--ink)}
-.cbil{margin:0 0 8px}
+.cl-t em{display:block;font-style:normal;font-size:11px;color:var(--tmu);margin-top:2px}
+.cl-t em.rd{color:var(--rd)}
+.cl-cta{display:block;width:100%;text-align:center;font-size:13px;font-weight:600;padding:11px;border-radius:12px;background:var(--tile);color:var(--ink)}
+.cl-hr{display:flex;align-items:center;gap:8px}
+.cl-tog{width:30px;height:30px;border-radius:50%;background:var(--tile);display:grid;place-items:center;color:var(--ink);transition:transform .3s ease}
+.cl-tog .bi{width:16px;height:16px}.calc.open .cl-tog{transform:rotate(90deg)}
+.cl-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}.calc.open .cl-more{grid-template-rows:1fr}
+.cl-in{overflow:hidden;min-height:0}
+.cbil{margin:10px 0 0}
 .daycard.cbil .dc-ch.cb-ch{transform:none}.daycard.cbil.open .dc-ch.cb-ch{transform:rotate(90deg)}
-.cb-cur{font-size:13px;font-weight:500;letter-spacing:0;color:var(--mu);margin-left:4px}
-.cbil .dc-t em.cb-why{color:var(--mu);font-weight:500}
-.cb-box{background:var(--soft);border-radius:14px;padding:6px}
-.cb-r{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:11px;background:var(--hc);margin-top:6px}
+.cb-cur{font-size:13px;font-weight:500;letter-spacing:0;color:var(--tmu);margin-left:4px}
+.cbil .dc-t em.cb-why{color:var(--tmu);font-weight:500}
+.cb-box{padding:0}
+.cb-r{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:11px;background:var(--tile);margin-top:6px}
 .cb-r:first-child{margin-top:0}
-.cb-s{flex:none;width:22px;display:grid;place-items:center;font-size:17px;font-weight:600;color:var(--mu)}.cb-s .bi{width:19px;height:19px}
+.cb-s{flex:none;width:22px;display:grid;place-items:center;font-size:17px;font-weight:600;color:var(--tmu)}.cb-s .bi{width:19px;height:19px}
 .cb-l{flex:1;min-width:0;font-size:14px}
 .cb-v{font-size:17px;font-weight:700;white-space:nowrap}
 .cb-r.hl2{background:var(--ink);color:var(--bg)}.cb-r.hl2 .cb-s{color:var(--bg)}.cb-r.hl2 .cb-l{font-weight:600}
@@ -3835,7 +3841,8 @@ function accueil() {
   S.cp = 0;
   const card = (t, v, k, extra, badge, cls) => `<button class="hcard ${cls || ""}" data-a="hgo" data-t="${k}"><div class="hct">${t}</div><div class="hcv"><span class="am2">${dot(v)}</span>${CHEVR}${badge || ""}</div>${extra || ""}</button>`;
   return `<div class="hmx ${S.hide ? "hid" : ""}"><div class="hbar"><button class="hbtn" data-a="hide" aria-label="${S.hide ? "Afficher" : "Masquer"} les montants">${SVG(S.hide ? EYEOFF : EYE)}</button><div class="hbr"><button class="hbtn dark" data-a="zbb" aria-label="Plan d\u2019allocation ZBB">${ZBBICO}${h.un > 0 ? '<i class="dotb"></i>' : ""}</button><button class="hbtn" data-a="gear" aria-label="R\xE9glages">${SVG(IC.gear)}</button></div></div>
-  ${calcCard()}
+  ${calcBilan()}
+  ${dayCard()}
   <div class="hpickw"><button class="hpill" data-a="hsel">${HL[hk] || "D\xE9penses"}${SVG(CHEV)}</button></div>
   <div class="hamt${+ha > 0 ? " on" : ""}"><input id="h_amt" type="number" inputmode="decimal" placeholder="0" value="${esc(ha)}" style="width:${Math.max(1.2, String(ha).length + 0.2)}ch;font-size:${hfs(String(ha).length)}px"><em>${esc(S.set.devise)}</em><button class="hplus" data-a="hadd" aria-label="Ajouter">+</button></div>
   ${pillsRow()}
@@ -4163,7 +4170,7 @@ function budgetTab() {
       ${periodToggle()}${chart}${periodNav(P2)}
     </div>
     ${pendN ? `<button class="bnr" data-a="sts">${pendN} ${L("op\xE9ration(s) \xE0 confirmer", "operation(s) to confirm")} \u2192</button>` : ""}
-    ${calcBilan()}
+    ${calcCard()}
     ${summary}
     ${f === "EPA" ? goalsHtml() : ""}
     ${opsByDate(items, T) || '<div class="empty">Rien sur cette p\xE9riode.<br>Appuie sur + pour ajouter une op\xE9ration.</div>'}`;
@@ -4291,9 +4298,12 @@ function dayCalc() {
 }
 const calcDays = (n) => L(`${n} jour${n > 1 ? "s" : ""} restant${n > 1 ? "s" : ""}`, `${n} day${n > 1 ? "s" : ""} left`);
 const CALC_COL = { dettes: "var(--c-dt)", dime: "var(--c-epa)", essentiels: "var(--c-shop)", epargne: "var(--c2)", recurrent: "var(--c-dep)" };
-/* Accueil : le calculateur remplace le conseiller */
+/* Budget : synthèse du mois (au-dessus de la carte de bilan), repliable */
 function calcCard() {
   const c = dayCalc(), s = c.s;
+  let open = true;
+  try { open = localStorage.getItem("dg_cco") !== "0"; } catch (e) {}
+  const head = `<div class="cl-h"><span>${esc(c.month)}</span><span class="cl-hr"><span class="cl-chip">${calcDays(c.days)}</span><button class="cl-tog" data-a="cctog" aria-expanded="${open}" aria-label="${L("Replier ou déplier", "Collapse or expand")}">${bi("right")}</button></span></div>`;
   if (c.noAcc) return `<div class="calc"><div class="cl-h"><span>${esc(c.month)}</span><span class="cl-chip">${calcDays(c.days)}</span></div>
     <p class="cl-sub" style="margin:8px 0 14px">${L("Ajoute tes comptes et leur solde : le calculateur te dira chaque jour combien tu peux dépenser.", "Add your accounts and their balance: the calculator will tell you each day how much you can spend.")}</p>
     <button class="cl-cta" data-a="addAcc">+ ${L("Ajouter un compte", "Add an account")}</button></div>`;
@@ -4305,16 +4315,17 @@ function calcCard() {
   if (s.sts > c.left) segs.push({ v: s.sts - c.left, col: "var(--cs)", k: L("Au-delà du budget", "Beyond budget") });
   s.lines.filter((l) => l.amt > 0).forEach((l) => segs.push({ v: l.amt, col: CALC_COL[l.key] || "var(--cl)", k: L(l.label, l.labelEn) }));
   const tot = sum(segs, (x) => x.v), bar = tot > 0 ? segs.filter((x) => x.v > 0).map((x) => `<i style="flex-grow:${x.v};background:${x.col}" title="${esc(x.k)}"></i>`).join("") : `<i style="flex-grow:1;background:var(--cl)"></i>`;
-  return `<div class="calc">
-    <div class="cl-h"><span>${esc(c.month)}</span><span class="cl-chip">${calcDays(c.days)}</span></div>
+  return `<div class="calc${open ? " open" : ""}" id="calc">
+    ${head}
     <button class="cl-main" data-a="sts" aria-label="${L("Voir le détail du calcul", "See the calculation details")}"><span class="cl-big"><span class="am2">${dot(c.left)}</span><em>${esc(S.set.devise)}</em></span><span class="cl-sub">${sub}</span></button>
+    <div class="cl-more"><div class="cl-in">
     <button class="cl-bar" data-a="sts" aria-label="${L("Répartition de ton argent", "How your money is split")}">${bar}</button>
     <div class="cl-tiles">
-      <button class="cl-t on" data-a="calcbud"><small>${L("Disponible aujourd’hui", "Safe to spend today")}</small><b class="am2">${dot(c.todayLeft)}</b>${c.over ? `<em class="rd">${L("dépassé de ", "over by ") + dot(c.over)}</em>` : c.depToday ? `<em>${L("déjà dépensé : ", "already spent: ") + dot(c.depToday)}</em>` : ""}</button>
-      <button class="cl-t" data-a="hgo" data-t="DEP"><small>${L("Dépensé ce mois", "Spent this month")}</small><b class="am2">${dot(c.spent)}</b></button>
-    </div></div>`;
+      <button class="cl-t" data-a="calchome"><small>${L("Disponible aujourd’hui", "Safe to spend today")}</small><b class="am2">${dot(c.todayLeft)}</b>${c.over ? `<em class="rd">${L("dépassé de ", "over by ") + dot(c.over)}</em>` : c.depToday ? `<em>${L("déjà dépensé : ", "already spent: ") + dot(c.depToday)}</em>` : ""}</button>
+      <button class="cl-t" data-a="bf" data-t="DEP"><small>${L("Dépensé ce mois", "Spent this month")}</small><b class="am2">${dot(c.spent)}</b></button>
+    </div></div></div></div>`;
 }
-/* Budget : bilan du calcul, repliable (état gardé sur l'appareil) */
+/* Accueil : le calculateur (au-dessus de la carte « Aujourd'hui »), repliable (état gardé sur l'appareil) */
 function calcBilan() {
   const c = dayCalc();
   let open = true;
@@ -6956,7 +6967,8 @@ document.addEventListener("click", (e) => {
   } else if (a === "hadd") hadd();
   else if (a === "cow") briefOpen();
   else if (a === "cbtog") { const c = $("#cbil"); if (c) { const o = c.classList.toggle("open"); c.querySelector(".dc-top").setAttribute("aria-expanded", String(o)); try { localStorage.setItem("dg_cbo", o ? "1" : "0"); } catch (e) {} } }
-  else if (a === "calcbud") { S.tab = "exp"; S.bf = "ALL"; try { localStorage.setItem("dg_cbo", "1"); } catch (e) {} render(); scrollTo(0, 0); }
+  else if (a === "calchome") { S.tab = "home"; try { localStorage.setItem("dg_cbo", "1"); } catch (e) {} render(); scrollTo(0, 0); }
+  else if (a === "cctog") { const c = $("#calc"); if (c) { const o = c.classList.toggle("open"); c.querySelector(".cl-tog").setAttribute("aria-expanded", String(o)); try { localStorage.setItem("dg_cco", o ? "1" : "0"); } catch (e) {} } }
   else if (a === "dctog") { const c = $("#daycard"); if (c) { const o = c.classList.toggle("open"); c.querySelector(".dc-top").setAttribute("aria-expanded", String(o)); } }
   else if (a === "brgo") briefGo(id);
   else if (a === "brclose") closeBrief();
