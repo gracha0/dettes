@@ -22,7 +22,7 @@ function partie(g, bot) {
         if (a[0] === 'nego') {
           M.agir(s, 'nego', a[1]); let k = 0;
           while (!s.nego.fin && k++ < 20) { const m = bot.nego(s); M.jouerNego(s, ...m); check(s, 'nego'); } s.nego = null;
-        } else { const r = M.agir(s, a[0], a[1]); if (r === null) { M.agir(s, 'repos'); } else if (/undefined|NaN/.test(r)) throw Error(r); }
+        } else { const r = M.agir(s, a[0], a[1], .7 + rnd() * .6); if (r === null) { M.agir(s, 'repos'); } else if (/undefined|NaN/.test(r)) throw Error(r); }
         check(s, a[0]);
       }
       M.suivant(s); check(s, 'soiree');

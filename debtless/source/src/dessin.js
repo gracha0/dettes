@@ -1,6 +1,5 @@
 /* Décors et personnages, tout en SVG : aucune image à télécharger. */
 const Dessin = (() => {
-  const NIVEAU = d => Math.max(96, 430 - d / 230000 * 262);
   const PEAU = { a: ['#8d5638', '#6f3f28', '#b0724a'], b: ['#6d402a', '#52301f', '#8e5738'], c: ['#a96f49', '#8a5536', '#cb9062'], d: ['#573222', '#412417', '#774833'] };
   const TENUES = [['#1c9a70', '#f0cf7c', '#0f6b4e'], ['#d08a2e', '#fff0c9', '#9c5f17'], ['#b5473c', '#f6d79a', '#842e27']];
   let uid = 0;
@@ -69,59 +68,12 @@ ${ar}<path d="M92 136h40v30q-20 22-40 0Z" fill="${o2}"/>
 <path d="M68 78c0-34 20-46 44-46s44 12 44 46c0 22-4 42-13 55-9 14-19 22-31 22s-22-8-31-22c-9-13-13-33-13-55Z" fill="${s}"/>
 <g clip-path="url(#${k}f)"><path d="M128 28c18 30 20 92-12 130h50V28Z" fill="${o2}" opacity=".55"/><path d="M70 66c-2 24 2 46 12 62" stroke="${l}" stroke-width="7" opacity=".7" fill="none" stroke-linecap="round"/><ellipse cx="88" cy="113" rx="10" ry="6" fill="${l}" opacity=".45"/>${o.barbe ? `<path d="M66 106c6 14 18 20 30 19 8-5 24-5 32 0 12 1 24-5 30-19 2 32-16 58-46 58s-48-26-46-58Z" fill="${o.barbe}"/><path d="M128 125c12 1 24-5 30-19 2 32-16 58-46 58 14-8 18-24 16-39Z" fill="#0002"/>` : ''}</g>
 <path d="M107 98c-2 10-6 14-7 18 2 5 8 5 12 5s10 0 12-5c-1-4-4-7-5-12" fill="${o2}" opacity=".6"/><path d="M101 117q4 5 11 4 7 1 11-4" stroke="#2c1710" stroke-width="1.8" opacity=".6" fill="none" stroke-linecap="round"/>
-${o.noires ? '<path d="M74 88h32q4 0 3 6-2 14-17 14T74 92ZM118 88h32v4q-1 16-16 16t-17-14q-1-6 1-6Z" fill="#0d0e10"/><path d="M80 92l8 10M124 92l8 10" stroke="#fff5" stroke-width="3"/>' : oeil(92) + oeil(133)}${sourcil(92, 1)}${sourcil(133, -1)}${bouche}
+${o.noires ? '<path d="M74 88h32q4 0 3 6-2 14-17 14T74 92ZM118 88h32v4q-1 16-16 16t-17-14q-1-6 1-6Z" fill="#0d0e10"/><path d="M80 92l8 10M124 92l8 10" stroke="#fff5" stroke-width="3"/>' : '<g class="yeux">' + oeil(92) + oeil(133) + '</g>'}${sourcil(92, 1)}${sourcil(133, -1)}<g class="bouche">${bouche}</g>
 ${humeur === 'fatigue' || o.rides ? `<path d="M83 105q9 4 17 1M125 106q8 3 17-1" stroke="${o2}" stroke-width="2" fill="none"/>` : ''}
 ${av}${o.lunettes ? '<g fill="none" stroke="#d8b25a" stroke-width="2.6"><rect x="76" y="86" width="32" height="22" rx="9"/><rect x="117" y="86" width="32" height="22" rx="9"/><path d="M108 95q4.500-4 9 0"/></g>' : ''}
 ${o.casque ? '<path d="M62 92c-4-46 20-66 50-66s54 20 50 66" stroke="#3d4a52" stroke-width="7" fill="none"/><rect x="54" y="86" width="17" height="28" rx="8" fill="#e8c14e"/><rect x="153" y="86" width="17" height="28" rx="8" fill="#b8932e"/><path d="M63 112q2 30 34 31" stroke="#3d4a52" stroke-width="4" fill="none"/><circle cx="98" cy="143" r="5" fill="#e8c14e"/>' : ''}</svg>`;
   }
   const radio = () => `<svg viewBox="0 0 220 240" class="buste" aria-hidden="true"><path d="M156 84 190 8" stroke="#d8d2c2" stroke-width="4"/><circle cx="190" cy="8" r="5" fill="#e0b85c"/><path d="M50 84q60-50 120 0" stroke="#59443a" stroke-width="10" fill="none"/><rect x="18" y="80" width="186" height="130" rx="18" fill="#b5473c"/><path d="M186 80q18 0 18 18v94q0 18-18 18h-26V80Z" fill="#000" opacity=".2"/><rect x="18" y="80" width="186" height="130" rx="18" fill="none" stroke="#ffd9a0" stroke-opacity=".35" stroke-width="3"/><circle cx="74" cy="148" r="42" fill="#2a1a17"/><circle cx="74" cy="148" r="34" fill="#4a322b"/>${[10, 18, 26].map(r => `<circle cx="74" cy="148" r="${r}" fill="none" stroke="#2a1a17" stroke-width="3"/>`).join('')}<rect x="126" y="102" width="64" height="28" rx="5" fill="#f6e3b4"/><path d="M132 120h52M138 112v8M150 108v12M162 112v8M174 108v12" stroke="#6b4a2a" stroke-width="2"/><path d="M156 104v24" stroke="#b5473c" stroke-width="3"/><circle cx="142" cy="164" r="14" fill="#e0b85c"/><path d="M142 164l7-9" stroke="#59443a" stroke-width="3"/><circle cx="178" cy="164" r="10" fill="#f6e3b4"/><rect x="38" y="210" width="26" height="10" rx="4" fill="#2a1a17"/><rect x="158" y="210" width="26" height="10" rx="4" fill="#2a1a17"/></svg>`;
 
-  /* ---------- la ville ---------- */
-  function fenetres(b) {
-    let h = ''; const n = Math.max(1, Math.floor((b.w - 8) / 22)), pas = (b.w - 8) / n;
-    for (let y = b.y + 16, r = 0; y < 388; y += 34, r++) for (let i = 0; i < n; i++) {
-      const x = b.x + 4 + i * pas + pas / 2 - 6, v = (b.x * 7 + r * 13 + i * 29) % 10;
-      h += `<rect class="fen" data-y="${y + 8}" data-v="${v}" x="${x.toFixed(1)}" y="${y}" width="12" height="17" rx="1.500"/>`;
-      if (v > 6) h += `<path d="M${(x - 2).toFixed(1)} ${y + 19}h16v3h-16Z" fill="#0004"/>`;
-    }
-    return h;
-  }
-  function immeuble(b) {
-    const om = Math.round(b.w * .28);
-    let h = `<g><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${432 - b.y}" fill="${b.c}"/><rect x="${b.x + b.w - om}" y="${b.y}" width="${om}" height="${432 - b.y}" fill="#000" opacity=".18"/><rect x="${b.x - 3}" y="${b.y - 5}" width="${b.w + 6}" height="7" fill="${b.c}"/><rect x="${b.x - 3}" y="${b.y - 5}" width="${b.w + 6}" height="2.500" fill="#ffe0a3" opacity=".55"/>${fenetres(b)}`;
-    if (b.citerne) h += `<path d="M${b.x + 10} ${b.y - 5}v-9M${b.x + 30} ${b.y - 5}v-9" stroke="#2b2f30" stroke-width="3"/><rect x="${b.x + 6}" y="${b.y - 34}" width="28" height="21" rx="4" fill="#2f3f44"/><path d="M${b.x + 9} ${b.y - 31}v15" stroke="#7d979c" stroke-width="2.500"/>`;
-    if (b.parabole) h += `<path d="M${b.x + b.w - 18} ${b.y - 5}v-10" stroke="#394245" stroke-width="3"/><path d="M${b.x + b.w - 30} ${b.y - 24}q4 18 22 14Z" fill="#c9c6ba"/>`;
-    if (b.linge) h += `<path d="M${b.x + 6} ${b.y - 5}v-20M${b.x + b.w - 6} ${b.y - 5}v-20M${b.x + 6} ${b.y - 23}q${b.w / 2 - 6} 8 ${b.w - 12} 0" stroke="#2b2f30" stroke-width="2" fill="none"/>${['#1c9a70', '#e0b85c', '#b5473c', '#f3eee4'].map((c, i) => `<path d="M${b.x + 11 + i * (b.w - 22) / 4} ${b.y - 20 + (i % 2)}h10v${11 + i % 2 * 3}h-10Z" fill="${c}"/>`).join('')}`;
-    if (b.balcon) h += b.balcon.map(y => `<rect x="${b.x - 5}" y="${y}" width="${b.w + 10}" height="4" fill="#22292a"/><path d="M${b.x - 4} ${y - 12}h${b.w + 8}${Array.from({ length: Math.floor(b.w / 8) + 1 }, (_, i) => `M${b.x - 3 + i * 8} ${y - 12}v12`).join('')}" stroke="#22292a" stroke-width="1.600" fill="none"/>`).join('');
-    return h + '</g>';
-  }
-  const ens = (x, y, w, t, c, e = '#1a1d1e') => `<g><rect x="${x}" y="${y}" width="${w}" height="17" rx="2" fill="${c}"/><text x="${x + w / 2}" y="${y + 12.500}" text-anchor="middle" font-size="11" font-weight="700" fill="${e}" font-family="Familjen,sans-serif">${t}</text></g>`;
-  const BAT = [
-    { x: -14, y: 150, w: 74, c: '#7a5a4a', citerne: 1, balcon: [236, 304] },
-    { x: 66, y: 196, w: 62, c: '#a87b4d', linge: 1 },
-    { x: 134, y: 122, w: 76, c: '#4f6462', parabole: 1, balcon: [196, 264, 332] },
-    { x: 216, y: 226, w: 58, c: '#9b5646', citerne: 1 },
-    { x: 280, y: 166, w: 66, c: '#86744f', linge: 1, balcon: [276] },
-    { x: 352, y: 134, w: 72, c: '#5a5f5c', parabole: 1, citerne: 1 }
-  ];
-  const palme = (x, y, h) => `<path d="M${x} ${y}q-6-${h / 2} 4-${h}" stroke="#4b3a2c" stroke-width="6" fill="none"/><g fill="none" stroke="#1d5a44" stroke-width="6" stroke-linecap="round">${[[-30, 8], [-24, -10], [-8, -20], [14, -18], [28, -6], [30, 12]].map(([a, b]) => `<path d="M${x + 4} ${y - h}q${a / 2} ${b - 12} ${a} ${b}"/>`).join('')}</g>`;
-  const parasol = (x, c) => `<path d="M${x} 430v-40" stroke="#3a3029" stroke-width="3"/><path d="M${x - 24} 396q24-28 48 0Z" fill="${c}"/><path d="M${x - 8} 396q8-28 16 0Z" fill="#fff" opacity=".35"/><rect x="${x - 18}" y="416" width="36" height="14" fill="#6b4a33"/><g>${[-12, -4, 4, 12].map((d, i) => `<circle cx="${x + d}" cy="414" r="4.600" fill="${['#d8572f', '#e0b85c', '#1c9a70', '#d8572f'][i]}"/>`).join('')}</g>`;
-  function ville(perso) {
-    const t = TENUES[perso.tenue];
-    return `<svg id="ville" preserveAspectRatio="xMidYMin slice" role="img" aria-label="La ville d’Aguéla, en partie sous l’eau"><defs>
-<linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15191c"/><stop offset=".26" stop-color="#293738"/><stop offset=".46" stop-color="#80694a"/><stop offset=".62" stop-color="#dba55a"/></linearGradient>
-<linearGradient id="eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#128a70" stop-opacity=".6"/><stop offset=".09" stop-color="#0c5f50" stop-opacity=".74"/><stop offset=".24" stop-color="#083a35" stop-opacity=".86"/><stop offset=".6" stop-color="#061c1c" stop-opacity=".97"/></linearGradient>
-<radialGradient id="halo"><stop offset="0" stop-color="#ffe3a8" stop-opacity=".9"/><stop offset=".3" stop-color="#f1bd6a" stop-opacity=".4"/><stop offset="1" stop-color="#f1bd6a" stop-opacity="0"/></radialGradient></defs>
-<rect x="-20" y="-20" width="440" height="700" fill="url(#ciel)" id="fond"/>
-<g id="loin" class="cam"><circle cx="300" cy="118" r="120" fill="url(#halo)"/><circle cx="300" cy="118" r="27" fill="#ffe6b3"/><g fill="#3c4a48"><path d="M-10 470V156h34v-18h30v30h24v-44h8v-26h5v26h9v60h26v-34h44v22h30v-52h26v66h30v-30h38v24h28v-40h40v30h40v290Z"/></g><g fill="#50605b" opacity=".8"><path d="M-10 470V214h60v-20h46v34h60v-40h50v30h56v-22h48v26h110v248Z"/></g></g>
-<g id="pres" class="cam">${BAT.map(immeuble).join('')}
-${ens(70, 206, 54, 'BIO', '#e0b85c')}${ens(219, 246, 52, 'CYBER', '#1fbf8a')}${ens(139, 292, 66, 'COIFFURE', '#f3eee4', '#8a2f26')}${ens(284, 300, 58, 'TISSUS', '#b5473c', '#fff4dc')}${ens(0, 330, 54, 'PAIN', '#e0b85c')}
-<g><rect x="60" y="350" width="226" height="3" fill="#2b2f30"/>${Array.from({ length: 15 }, (_, i) => `<path d="M${62 + i * 15} 352l7 12 7-12Z" fill="${['#e0b85c', '#1fbf8a', '#f3eee4', '#d8572f'][i % 4]}"/>`).join('')}</g>
-<rect x="-20" y="430" width="440" height="60" fill="#4a4038"/><path d="M-20 436h440" stroke="#6d5c4b" stroke-width="3"/>
-${palme(208, 432, 92)}${parasol(34, '#d8572f')}${parasol(100, '#e0b85c')}${parasol(310, '#1c9a70')}${parasol(372, '#b5473c')}
-<g transform="translate(150 412)"><circle cx="6" cy="14" r="8" fill="none" stroke="#17191a" stroke-width="4"/><circle cx="40" cy="14" r="8" fill="none" stroke="#17191a" stroke-width="4"/><path d="M6 14 16 2h16l8 12M30-6l4 10" stroke="#d9b25f" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="M12-1h16" stroke="#17191a" stroke-width="5" stroke-linecap="round"/></g>
-<g id="mer"><g class="reflet"><path d="M-60 0q15-7 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V700H-60Z" fill="url(#eau)"/></g><path class="reflet lent" d="M-60 1q15-7 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0" stroke="#c9f3df" stroke-opacity=".7" stroke-width="2" fill="none"/><g fill="#ffe3a8" opacity=".5"><rect x="276" y="13" width="50" height="2.600" rx="1"/><rect x="288" y="23" width="30" height="2.400" rx="1"/><rect x="270" y="34" width="38" height="2.200" rx="1"/><rect x="292" y="47" width="22" height="2" rx="1"/></g>
-<g class="pirogue"><path d="M36-34q2-9 9-9t9 9l3 24H33Z" fill="${t[0]}"/><circle cx="45" cy="-50" r="8" fill="#6f3f28"/><path d="M36-51q0-11 9-11t9 11q-9-5-18 0Z" fill="#1d1512"/><path d="M50-32 72 4" stroke="#8a6238" stroke-width="3.400"/><path d="M68-2l8 12 3-3-7-12Z" fill="#8a6238"/><path d="M0-10q40 10 98-4-8 20-30 20H26Q8 6 0-10Z" fill="#5b3926"/><path d="M0-10q40 10 98-4" stroke="#e0b85c" stroke-width="2.600" fill="none"/><path d="M84-12v-16" stroke="#3a3029" stroke-width="2"/><circle cx="84" cy="-31" r="11" fill="#ffd98a" opacity=".28"/><circle cx="84" cy="-31" r="4.600" fill="#ffe3a8"/></g></g></g></svg>`;
-  }
-  return { ville, buste, NIVEAU, NOMS, TENUES };
+  return { buste, NOMS, TENUES };
 })();

@@ -1,219 +1,178 @@
 {
   const $ = id => document.getElementById(id), M = Moteur, F = M.f, CLE = 'debtless.prologue.v1';
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let S = null, U = { vue: 'titre', res: null, sous: null, bilan: null, son: true }, V = {}, dernier = '';
+  const typo = h => h.replace(/>[^<]+/g, m => m.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202F').replace(/(\d) (?=[F%](?![\wéèà]))/g, '$1\u00A0').replace(/ (?=[?!:;»])/g, '\u00A0').replace(/« /g, '«\u00A0'));
   const perso0 = { nom: 'Sèna', look: 0, tenue: 0 };
-  let cree = { ...perso0 };
+  let S = null, U = { vue: 'titre', res: null, sous: null, bilan: null, son: true, arrive: 0, panneau: null }, V = {}, cree = { ...perso0 }, jeu = null, chiffre = null, occupe = false, aide = 0;
 
-  const garder = () => { try { localStorage.setItem(CLE, JSON.stringify({ S, U: { ...U, vue: U.vue === 'titre' ? 'jeu' : U.vue } })); } catch (e) {} };
+  const garder = () => { try { localStorage.setItem(CLE, JSON.stringify({ S, U: { res: U.res, bilan: U.bilan, son: U.son, vue: 'jeu' } })); } catch (e) {} };
   const lire = () => { try { const d = JSON.parse(localStorage.getItem(CLE)); return d && d.S && d.S.v === 1 ? d : null; } catch (e) { return null; } };
   const coder = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))), decoder = t => JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
+  const son = n => { Son.fx(n); if (n !== 'tape' && n !== 'frappe') try { navigator.vibrate && navigator.vibrate(n === 'palier' ? [20, 40, 20] : 12); } catch (e) {} };
 
-  /* sons courts, fabriqués sur place */
-  let ac;
-  function son(n) {
-    if (!U.son) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t = ac.currentTime;
-      const notes = { tape: [[420, 0, .05, .05]], gain: [[660, 0, .12, .07], [990, .09, .2, .07]], perte: [[220, 0, .22, .08]], eau: [[340, 0, .5, .06, 90]], palier: [[523, 0, .2, .07], [659, .13, .2, .07], [784, .26, .5, .08]] }[n];
-      for (const [f, d, l, g, vers] of notes) { const o = ac.createOscillator(), a = ac.createGain(); o.type = n === 'eau' ? 'sine' : 'triangle'; o.frequency.setValueAtTime(f, t + d); if (vers) o.frequency.exponentialRampToValueAtTime(vers, t + d + l); a.gain.setValueAtTime(g, t + d); a.gain.exponentialRampToValueAtTime(.0001, t + d + l); o.connect(a).connect(ac.destination); o.start(t + d); o.stop(t + d + l); }
-    } catch (e) {}
-    try { if (n !== 'tape') navigator.vibrate?.(n === 'palier' ? [20, 40, 20] : 12); } catch (e) {}
-  }
-
-  /* ---------- scène ---------- */
-  let eauY = 168;
-  function eau(dette, glisse) {
-    $('app').classList.toggle('glisse', !!glisse);
-    const b = $('scene').getBoundingClientRect(); if (!b.width) return;
-    const H = 400 * b.height / b.width, v = $('ville'); v.setAttribute('viewBox', `0 0 400 ${H.toFixed(1)}`);
-    eauY = Dessin.NIVEAU(dette);
-    const cam = Math.min(eauY - H * (U.vue === 'titre' ? .56 : .63), 478 - H);
-    $('fond').setAttribute('height', H + 40);
-    $('pres').style.transform = `translateY(${-cam}px)`; $('loin').style.transform = `translateY(${U.vue === 'titre' ? -cam * .86 : -cam * .45 - 8}px)`; $('mer').style.transform = `translateY(${eauY}px)`;
-    for (const f of v.querySelectorAll('.fen')) { const sec = +f.dataset.y < eauY - 4; f.setAttribute('class', 'fen' + (sec ? (+f.dataset.v < 6 ? ' on' : ' mi') : '')); }
-  }
-  let chiffre = null;
-  function compter(n) {
-    const el = $('dette'); if (!el) return; const de = chiffre ?? n; chiffre = n;
-    if (de === n || matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = F(n); return; }
-    const t0 = performance.now(), pas = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - (1 - k) ** 3; if (!$('dette') || chiffre !== n) return; $('dette').textContent = F(de + (n - de) * e); if (k < 1) requestAnimationFrame(pas); }; requestAnimationFrame(pas);
-  }
-  const humeurHeros = () => S.nrj < 28 ? 'fatigue' : S.cash < 3000 ? 'souci' : U.bilan && U.bilan.dettes < U.bilan.avant - 8000 ? 'joie' : 'neutre';
-  let quiAvant = '';
-  function acteur(qui, humeur) {
-    const cle = qui + humeur + JSON.stringify(S ? S.perso : cree); if (cle === quiAvant) return;
-    const neuf = !quiAvant.startsWith(qui); quiAvant = cle;
-    $('perso').innerHTML = Dessin.buste(qui, humeur, S ? S.perso : cree); if (neuf) { $('perso').classList.remove('entre'); void $('perso').offsetWidth; $('perso').classList.add('entre'); }
-    $('nom').textContent = qui === 'heros' ? S.perso.nom : Dessin.NOMS[qui] || '';
-  }
-
-  const typo = h => h.replace(/>[^<]+/g, m => m.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202F').replace(/(\d) (?=[F%](?![\wéèà]))/g, '$1\u00A0').replace(/ (?=[?!:;»])/g, '\u00A0').replace(/« /g, '«\u00A0'));
-  /* ---------- morceaux ---------- */
-  const ECLAIR = '<svg viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M7 0 1 8h4l-1 6 7-9H7Z"/></svg>';
+  const T = (d, p = '') => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${p}>${d}</svg>`;
+  const I = { eau: T('<path d="M2 9q2.500-3 5 0t5 0 5 0 5 0M2 15q2.500-3 5 0t5 0 5 0 5 0"/>'), maison: T('<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>'), coeur: T('<path d="M12 20S3 14 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14 12 20 12 20Z"/>'), verre: T('<path d="M6 4h12l-2 16H8ZM7 10h10"/>'), panier: T('<path d="M3 10h18l-2 10H5ZM8 10l3-6M16 10l-3-6M9 14v3M15 14v3"/>'), ecran: T('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), sacoche: T('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>'), moto: T('<circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17l4-6h6l4 6M15 11l-1-4h3M8 8h3"/>'), billet: T('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h0M18 12h0"/>'),
+    article: T('<path d="M4 20h16M6 16l10-11 3 3L9 18l-4 1Z"/>'), ia: T('<rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V3M9 12v1M15 12v1M9 16h6M2 12v3M22 12v3"/>'), pack: T('<path d="M3 8l9-5 9 5v8l-9 5-9-5ZM3 8l9 5 9-5M12 13v8"/>'), marche: T('<path d="M4 13q0-7 8-7t8 7q0 6-8 6t-8-6ZM9 6l-2-3h10l-2 3"/>'), stand: T('<path d="M3 10q9-12 18 0ZM12 10v11M6 21h12"/>'), livraison: T('<path d="M3 8l9-5 9 5v8l-9 5-9-5ZM7.500 5.500l9 5"/>'), nego: T('<path d="M3 5h12v8H8l-5 4ZM18 9h3v11l-4-3h-7v-1"/>'), apprendre: T('<path d="M2 9l10-5 10 5-10 5ZM6 11v5q6 4 12 0v-5M22 9v6"/>'), relance: T('<path d="M5 4h4l2 5-3 2q2 4 5 5l2-3 5 2v4q-9 2-13-4T5 4Z"/>'), proche: T('<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.500"/><path d="M2 20q0-7 6-7t6 7M15 14q6-1 7 6"/>'), repos: T('<path d="M3 18V7M3 14h18v4M21 14q0-4-5-4H9v4"/><circle cx="6" cy="10.500" r="1.500"/>'),
+    ecouter: T('<path d="M7 9a5 5 0 0 1 10 0c0 4-4 4-4 8a3 3 0 0 1-5 2M10 9a2 2 0 0 1 4 0c0 2-2 2-2 4"/>'), silence: T('<circle cx="12" cy="12" r="9"/><path d="M8 15h8M9 9v1M15 9v1"/>'), pousser: T('<path d="M4 10v4h4l7 5V5L8 10ZM19 9q2 3 0 6"/>'), proposer: T('<path d="M3 12l4-4 5 3 4-2 5 4-6 6-4-2-3 1ZM7 8L4 5M16 9l4-4"/>'), x: T('<path d="M5 5l14 14M19 5L5 19"/>'), argent: T('<path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/>'), reserve: T('<path d="M4 12q0-6 8-6 3 0 5 1l3-2v4q2 2 2 3h-2q-1 3-4 4v3h-3v-2h-3v2H7v-3q-3-2-3-4ZM9 9h4"/>'), eclair: '<svg viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M7 0 1 8h4l-1 6 7-9H7Z"/></svg>', coin: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.500" fill="#f0b93a"/><circle cx="8" cy="8" r="5" fill="none" stroke="#a87412" stroke-width="1.500"/></svg>', etoile: '<svg viewBox="0 0 16 16" fill="#f0b93a" aria-hidden="true"><path d="M8 0l2.300 5.300L16 6l-4.200 3.800L13 15.500 8 12.500 3 15.500l1.200-5.700L0 6l5.700-.7Z"/></svg>', goutte: '<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1Q22 13 22 19A10 10 0 0 1 2 19Q2 13 12 1Z" fill="#2aa58a"/><path d="M6.500 19a5.500 5.500 0 0 0 4 5.200" stroke="#c9f3df" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>' };
+  const PAR = { berge: ['livraison', 'repos'], maison: ['article', 'relance', 'repos'], famille: ['proche', 'nego'], maquis: ['proche', 'relance'], marche: ['marche', 'stand'], cyber: ['ia', 'article', 'apprendre'], ruth: ['pack', 'apprendre'], zem: ['livraison'], finance: ['nego'] };
+  const QUI = { afi: 'famille', kodjo: 'finance', eclair: 'finance' };
+  const b2 = (q, hu, parle) => `<div class="tete ${parle ? 'parle' : ''}">${Dessin.buste(q, hu || 'neutre', S ? S.perso : cree)}</div>`;
+  const reste = d => Math.max(0, Math.min(d.solde, d.ech.montant - d.ech.paye)), quand = j => j === S.jour ? 'ce soir' : j === S.jour + 1 ? 'demain soir' : 'jour ' + j;
   const photo = s => ({ 'cash': s.cash, 'réserve': s.reserve, 'à recevoir': M.totalCreances(s), 'dette': M.totalDettes(s), 'énergie': s.nrj, 'réputation': s.rep, 'proches': s.pro });
-  function ecarts(a, b) {
-    const r = []; for (const k in a) { const d = b[k] - a[k]; if (!d) continue; const arg = ['cash', 'réserve', 'à recevoir', 'dette'].includes(k), bien = k === 'dette' ? d < 0 : d > 0; r.push(`<span class="${bien ? '' : 'm'}">${d > 0 ? '+' : '−'}${arg ? F(Math.abs(d)) : Math.abs(d)} ${k}</span>`); } return r.length ? `<div class="pastilles">${r.join('')}</div>` : '';
-  }
-  const echeances = () => S.dettes.filter(d => d.solde > 0 && d.ech).sort((a, b) => a.ech.jour - b.ech.jour);
-  const reste = d => Math.max(0, Math.min(d.solde, d.ech.montant - d.ech.paye));
-  const quand = j => j === S.jour ? 'ce soir' : j === S.jour + 1 ? 'demain soir' : 'jour ' + j;
-  const ligne = (a, b, c = '', s = '') => `<div class="${c}"><span>${a}${s ? `<small>${s}</small>` : ''}</span><b>${b}</b></div>`;
-  const signe = n => `<span class="${n > 0 ? 'plus' : n < 0 ? 'moins' : ''}">${n > 0 ? '+' : ''}${F(n)}</span>`;
+  function ecarts(a) { const b = photo(S), r = []; for (const k in a) { const d = b[k] - a[k]; if (d) r.push([d, k, ['cash', 'réserve', 'à recevoir', 'dette'].includes(k), k === 'dette' ? d < 0 : d > 0]); } return r; }
+  const past = r => r.length ? `<div class="pastilles">${r.map(([d, k, ar, ok]) => `<span class="${ok ? '' : 'm'}">${d > 0 ? '+' : '−'}${ar ? F(Math.abs(d)) : Math.abs(d)} ${k}</span>`).join('')}</div>` : '';
+  function voler(r) { r.slice(0, 4).forEach(([d, k, ar, ok], i) => Monde.flotter(`${d > 0 ? '+' : '−'}${ar ? F(Math.abs(d)) : Math.abs(d)}${k === 'cash' ? '' : ' ' + k}`, ok ? '#8ff0cb' : '#ffb39a', i)); const g = r.reduce((t, [d, k, ar]) => t + (ar ? (k === 'dette' ? -d : d) : 0), 0); son(g > 0 ? 'gain' : g < 0 ? 'perte' : 'tape'); }
+  const court = t => { const p = t.match(/[^.!?…]+[.!?…]+[\s»]*/g) || [t]; let r = ''; for (const q of p) { if (r && (r + q).length > 105) break; r += q; } return r.trim(); };
 
-  const VUES = {
-    matin() {
-      const e = echeances(), p = M.coutVie(S);
-      acteur('heros', humeurHeros());
-      return `<h2>${S.jour === 1 ? 'Lundi. Le toit est encore au sec.' : 'Jour ' + S.jour}</h2>
-${S.jour === 1 ? `<p class="dit">L’eau, c’est ce que tu dois : ${F(M.totalDettes(S))}. Chaque remboursement la fait baisser, chaque mauvais crédit la fait monter. Tu as sept jours pour inverser la marée.</p>` : ''}
-${S.infos.map(i => `<div class="info ${/disparu/.test(i) ? 'ko' : ''}">${esc(i)}</div>`).join('')}
-<div class="march"><div><b>${Math.round(S.eco.redaction * 100)} %</b>prix des articles</div><div><b>${Math.round(S.eco.ia * 100)} %</b>prix des textes d’IA</div><div><b>${F(p)}</b>vie par jour</div></div>
-${e.length ? `<div class="lignes">${e.map(d => ligne(d.nom, F(reste(d)), '', 'à payer ' + quand(d.ech.jour))).join('')}</div>` : '<p class="note">Aucune échéance cette semaine.</p>'}
-<button class="cta colle" data-a="suite">Commencer la journée</button>`;
-    },
+  /* ---------- heure et eau ---------- */
+  const heure = () => U.bilan ? .98 : S.fini ? .78 : { matin: .13, evt1: .2, actions: S.actions ? .56 : .33, evt2: .77, soir: .95 }[S.phase];
+  const accorde = (net, d) => { Monde.etat({ dette: d ?? M.totalDettes(S), phase: heure(), net }); Son.mode(heure() > .85 ? 'nuit' : 'jour'); };
+  function compter(n, vite) { const el = $('dette'); if (!el) return; const de = chiffre ?? n; chiffre = n; if (de === n || vite) { el.textContent = F(n); return; } const t0 = performance.now(), pas = t => { const k = Math.min(1, (t - t0) / 1100), e = 1 - (1 - k) ** 3; if (!$('dette') || chiffre !== n) return; $('dette').textContent = F(de + (n - de) * e); if (k < 1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); }
+  const humeur = () => S.nrj < 28 ? 'fatigue' : S.cash < 3000 ? 'souci' : 'neutre';
+
+  /* ---------- cadre ---------- */
+  function cadre() {
+    if ($('hud')) return; $('app').className = '';
+    if (!$('monde')) { $('app').innerHTML = '<canvas id="monde" aria-label="Le quartier d’Aguéla, animé"></canvas>'; Monde.monter($('monde'), { son, surLieu: () => { if (S && !S.fini && S.phase === 'actions' && !U.res && !U.sous && !S.nego) bas(); } }); }
+    for (const e of [...$('app').children]) if (e.id !== 'monde') e.remove();
+    $('app').insertAdjacentHTML('beforeend', `<div id="hud"><div class="rang"><div class="pil" id="pdette">${I.goutte}<div><small>Tu dois encore</small><div id="dette"></div></div></div><div class="pil" id="pjour"></div><button class="rondb" data-a="panneau" data-i="argent" aria-label="Ton argent">${I.argent}</button><button class="rondb" data-a="panneau" data-i="toi" aria-label="Ton personnage">${Dessin.buste('heros', 'neutre', S.perso)}</button></div><div id="stats"></div><div id="mission"></div></div><div id="bas"><div id="carte"></div><div id="lieux"></div></div><div id="voile"></div>`);
+  }
+  function hud() {
+    $('pjour').innerHTML = `<b>Jour ${U.bilan ? U.bilan.jour : S.jour}/7</b><div class="pts" aria-label="Actions restantes : ${S.phase === 'actions' ? 2 - S.actions : S.phase === 'matin' || S.phase === 'evt1' ? 2 : 0}">${[0, 1].map(i => `<i class="${S.phase === 'actions' && i >= S.actions || S.phase === 'matin' || S.phase === 'evt1' ? '' : 'ok'}"></i>`).join('')}</div>`;
+    const j = (ic, v, n) => `<div class="jg" role="meter" aria-label="${n}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100">${ic}<div class="barre ${v < 30 ? 'bas' : ''}"><i style="width:${v}%"></i></div></div>`;
+    $('stats').innerHTML = `<div aria-label="Mobile Money">${I.coin}${F(S.cash)}</div>` + j(I.eclair.replace('<svg', '<svg style="color:#f0b93a"'), S.nrj, 'Énergie') + j(I.etoile, S.rep, 'Réputation') + j(I.coeur.replace('class="ic"', 'style="color:#f08a6c;fill:#f08a6c"'), S.pro, 'Proches');
+    const e = S.dettes.filter(d => d.solde > 0 && d.ech && reste(d) > 0).sort((a, b) => a.ech.jour - b.ech.jour)[0], m = $('mission'); m.className = !e || S.fini || U.bilan ? 'vide' : e.ech.jour <= S.jour ? 'ur' : ''; if (e) m.textContent = `${e.nom.replace(', loyer', '')} : ${F(reste(e))} ${quand(e.ech.jour)}`;
+    compter(U.bilan && U.cache ? U.bilan.avant : M.totalDettes(S));
+  }
+  const ville = v => { $('lieux').className = v ? '' : 'vide'; };
+  function lieux() { const bt = S.dettes.filter(d => d.solde > 0 && d.ech && !d.accord && d.ech.jour - S.jour <= 1).map(d => QUI[d.id]); $('lieux').innerHTML = Monde.LIEUX.map(l => `<button data-a="voyage" data-i="${l.id}" class="${bt.includes(l.id) ? 'but' : ''}" ${Monde.lieu() === l.id ? 'aria-current="true"' : ''}>${I[l.ico]}${l.nom}</button>`).join(''); const c = $('lieux').querySelector('[aria-current]'); if (c) $('lieux').scrollLeft = c.offsetLeft - $('lieux').clientWidth / 2 + 35; }
+  function poser(h, garde) { const c = $('carte'); if (garde && c.innerHTML) { c.innerHTML = typo(h); return; } c.innerHTML = typo(h); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; c.scrollTop = 0; }
+
+  /* ---------- la carte du bas selon le moment ---------- */
+  function bas(garde) {
+    const q = U.bilan ? 'bilan' : S.fini ? 'fin' : S.nego ? 'nego' : { matin: 'matin', evt1: 'evt', evt2: 'evt', actions: 'actions', soir: 'soir' }[S.phase];
+    ville(q === 'actions' && !U.res && !U.sous); Monde.bloque = q !== 'actions' || !!U.res || !!U.sous; poser(CARTES[q](), garde); if (q === 'actions') lieux(); if (q === 'soir') curseurs(); cadrer();
+  }
+  function cadrer() { const c = $('carte'), m = $('monde'); if (!c || !m) return; const r = c.getBoundingClientRect(), h = $('lieux') && $('lieux').getBoundingClientRect(); const y = r.height ? m.getBoundingClientRect().bottom - $('bas').getBoundingClientRect().height : h && h.height ? h.top : 0; Monde.marge(y ? y - m.getBoundingClientRect().top : 0); }
+  const CARTES = {
+    matin() { const m = Math.round(S.eco.redaction * 100), n = Math.round(S.eco.ia * 100); return `<h2>${S.jour === 1 ? 'Ta rue est sous l’eau' : 'Jour ' + S.jour}</h2>${S.jour === 1 ? '<p class="res">L’eau, c’est ta dette. Rembourse, et elle descend.</p>' : ''}${S.infos.map(i => `<div class="info ${/disparu/.test(i) ? 'ko' : ''}">${esc(i)}</div>`).join('')}<div class="trois"><div><b>${m} %</b>prix des articles</div><div><b>${n} %</b>textes d’IA</div><div><b>${F(M.coutVie(S))}</b>vie par jour</div></div><button class="cta" data-a="suite">Sortir</button>`; },
     evt() {
-      const e = M.evt(S.evt);
-      if (U.res) { acteur(e.qui === 'heros' ? 'heros' : e.qui, e.qui === 'heros' ? humeurHeros() : 'neutre'); return `<p class="lieu">${e.lieu}</p><h2>${e.t}</h2><p class="dit" style="margin:0">${esc(U.res.t)}</p>${U.res.e}<button class="cta colle" data-a="suite">Continuer</button>`; }
-      acteur(e.qui, { afi: 'souci', kodjo: 'colere', cousin: 'souci', bio: e.id === 'harcele' ? 'souci' : 'joie', guru: 'joie', heros: 'souci', cedric: 'joie' }[e.qui] || 'neutre');
-      return `<p class="lieu">${e.lieu}</p><h2>${e.t}</h2><p class="dit">${e.x}</p><div class="choix">${M.choixDispo(S).map(c => `<button data-a="choix" data-i="${c.i}" ${c.possible ? '' : 'disabled'}>${c.t}${c.sub || (!c.possible) ? `<small>${c.sub || ''}${!c.possible && !c.verrou ? (c.sub ? ' · ' : '') + 'pas assez d’argent' : ''}</small>` : ''}</button>`).join('')}</div>`;
+      const e = M.evt(S.evt), b = BREF[S.evt]; if (U.res) return `<p class="res">${esc(U.res.t)}</p>${past(U.res.e)}<button class="cta" data-a="suite">Continuer</button>`; if (!U.arrive) return '';
+      const ch = `<div class="choix">${M.choixDispo(S).map(c => `<button data-a="choix" data-i="${c.i}" ${c.possible ? '' : 'disabled'}>${b.c[c.i]}${c.sub || !c.possible ? `<small>${c.sub || 'Pas assez d’argent'}</small>` : ''}</button>`).join('')}</div>`;
+      if (b.m === 'tel') return `<div class="tel"><header><i>${e.qui === 'radio' ? '' : Dessin.buste(e.id === 'offreeclair' ? 'cedric' : e.qui, 'neutre', S.perso)}</i><span>${{ nova: 'Mme Lawson, Nova', offreeclair: 'Prêt Éclair', algo: 'Groupe des rédacteurs', double: 'Liberté 48 h', diaspora: 'Numéro inconnu', mariage: 'La famille', impaye: 'Ton client' }[e.id]}<small>en ligne</small></span></header>${b.x.map(x => `<div class="msg">${x}</div>`).join('')}${ch}</div>`;
+      const nom = b.m === 'soi' ? S.perso.nom : e.qui === 'radio' ? 'Radio Lagune' : { voisine: 'Ta voisine', chef: 'Un patron du quartier' }[e.qui] || Dessin.NOMS[e.qui] || ''; return `<div class="dia">${b2(e.qui, { afi: 'souci', kodjo: 'colere', cousin: e.id === 'cousin' ? 'souci' : 'joie', bio: e.id === 'harcele' ? 'souci' : 'joie', heros: 'souci' }[e.qui], 1)}<div class="bulle"><b>${esc(nom)}</b>${b.x[0]}</div></div>${ch}`;
     },
     actions() {
-      acteur('heros', humeurHeros());
-      const fil = `<div class="fil">${[0, 1].map(i => `<i class="${i < S.actions ? 'ok' : ''}"></i>`).join('')}<span>${S.actions ? 'Dernière action du jour' : 'Deux actions aujourd’hui'}</span></div>`;
-      if (U.res) return `<h2>${U.res.n}</h2><p class="dit" style="margin:0">${esc(U.res.t)}</p>${U.res.e}<button class="cta colle" data-a="suite">${S.actions >= M.actionsMax ? 'Vers le soir' : 'Action suivante'}</button>`;
-      if (U.sous === 'apprendre') return `<h2>Apprendre quoi ?</h2><div class="choix">${M.FORMATIONS.map(f => { const c = M.coutApp(S, f.cout), n = S.comp[f.id]; return `<button data-a="apprendre" data-i="${f.id}" ${n >= 3 || S.cash < c ? 'disabled' : ''}>${f.nom} · niveau ${n}${n < 3 ? ' → ' + (n + 1) : ', maximum'}<small>${f.det} ${c ? F(c) : 'Gratuit'}.</small></button>`; }).join('')}</div><button class="cta sec" data-a="retour">Retour</button>`;
-      if (U.sous === 'nego') return `<h2>Avec qui négocier ?</h2><div class="choix">${S.dettes.filter(d => d.solde > 0).map(d => `<button data-a="ouvrir" data-i="${d.id}" ${d.accord ? 'disabled' : ''}>${d.nom} · ${F(d.solde)}<small>${d.accord ? 'Accord trouvé : ' + d.accord : d.ech ? F(reste(d)) + ' à payer ' + quand(d.ech.jour) : 'Pas d’échéance en cours'}</small></button>`).join('')}</div><button class="cta sec" data-a="retour">Retour</button>`;
-      return `<h2>Que fais-tu de ta journée ?</h2>${fil}<div class="choix">${M.actionsDispo(S).map(a => `<button class="act" data-a="agir" data-i="${a.id}" ${a.possible ? '' : 'disabled'}><span>${a.nom}<small>${a.detail}${a.possible ? '' : ' · trop de fatigue'}</small></span><span class="e ${a.nrj > 0 ? 'p' : ''}" aria-label="énergie">${a.nrj > 0 ? '+' : '−'}${Math.abs(a.nrj)}${ECLAIR}</span></button>`).join('')}</div>`;
+      if (U.res) return `<p class="res">${esc(U.res.t)}</p>${past(U.res.e)}<button class="cta" data-a="suite">${S.actions >= 2 ? 'Le soir tombe' : 'Continuer'}</button>`;
+      if (U.sous === 'apprendre') return `<h2>Apprendre</h2><div class="acts">${M.FORMATIONS.map(f => { const c = M.coutApp(S, f.cout), n = S.comp[f.id]; return `<button data-a="apprendre" data-i="${f.id}" ${n >= 3 || S.cash < c ? 'disabled' : ''}>${I[{ ia: 'ia', vente: 'pack', nego: 'nego' }[f.id]]}<b>${{ ia: 'L’IA', vente: 'Vendre', nego: 'Négocier' }[f.id]}</b><small>niveau ${n}${n < 3 ? ' → ' + (n + 1) : ''}<br>${c ? F(c) : 'gratuit'}</small></button>`; }).join('')}</div><button class="cta sec" data-a="retour">Retour</button>`;
+      const l = Monde.lieu(); if (!l) return S.jour === 1 && !S.actions ? '<p class="res">Touche la rue pour marcher, ou un lieu pour y aller.</p>' : '';
+      const dispo = M.actionsDispo(S), ids = PAR[l], carte = [];
+      for (const id of ids) { const a = dispo.find(x => x.id === id); if (id === 'nego') { for (const d of S.dettes.filter(d => QUI[d.id] === l && d.solde > 0)) carte.push(`<button data-a="ouvrir" data-i="${d.id}" ${d.accord || S.nrj < 15 ? 'disabled' : ''}>${I.nego}<b>${d.nom.replace(', loyer', '')}</b><small>${d.accord ? 'Accord trouvé' : 'Négocier ' + F(d.solde)}</small><span class="e">−15${I.eclair}</span></button>`); continue; } if (!a) { const v = { ia: 'Apprends l’IA d’abord', pack: 'Apprends à vendre d’abord', stand: 'Il faut que l’eau baisse' }[id]; if (v) carte.push(`<button disabled>${I[id]}<b>${{ ia: 'Corriger l’IA', pack: 'Vendre une offre', stand: 'Tenir un stand' }[id]}</b><small>${v}</small></button>`); continue; } const g = { article: 'Rédiger', ia: 'Corriger l’IA', pack: 'Vendre une offre', marche: 'Décharger', stand: 'Tenir un stand', livraison: 'Livrer', apprendre: 'Apprendre', relance: 'Relancer un client', proche: l === 'maquis' ? 'Voir Bio' : 'Voir la famille', repos: 'Souffler' }[id], d = a.detail.replace(', payés dans 2 jours', ' dans 2 jours').replace(', payés demain', ' demain').replace(/^Être payé tout de suite · /, '').replace('moitié d’avance · ', '').replace(' en main ce soir', ' ce soir').replace('IA, vente ou négociation · ', '').replace('Transport : 1 000 F · un contact peut en sortir', '1 000 F de transport').replace('Récupérer pour mieux travailler', 'Reprendre des forces'); carte.push(`<button data-a="agir" data-i="${id}" ${a.possible ? '' : 'disabled'}>${I[id]}<b>${g}</b><small>${a.possible ? d : 'Trop de fatigue'}</small><span class="e ${a.nrj > 0 ? 'p' : ''}">${a.nrj > 0 ? '+' : '−'}${Math.abs(a.nrj)}${I.eclair}</span></button>`); }
+      return `<div class="acts">${carte.join('')}</div>`;
     },
     nego() {
-      const n = S.nego, c = M.CREANCIERS[n.id], qui = n.id === 'eclair' ? 'cedric' : n.id;
-      acteur(qui, n.fin ? (n.fin.ok ? 'joie' : 'colere') : n.tens >= 6 ? 'colere' : n.tens >= 4 ? 'souci' : 'neutre');
-      const tete = `<div class="duel"><div>Confiance<div class="barre"><i style="width:${n.conf * 10}%"></i></div></div><div class="t">Tension<div class="barre"><i style="width:${n.tens * 10}%"></i></div></div></div><div class="bulle">${esc(n.dit)}</div>`;
-      if (n.fin) return `${tete}<h2>${n.fin.ok ? 'Accord trouvé' : 'Pas d’accord aujourd’hui'}</h2><p class="dit" style="margin:0">${esc(n.fin.t)}${n.fin.ok ? '.' : ' Tu pourras réessayer un autre jour, avec une autre approche.'}</p>${U.res ? U.res.e : ''}<button class="cta" data-a="finnego">Continuer</button>`;
-      if (n.contre !== null) return `${tete}<div class="choix"><button data-a="coup" data-i="accepter">Accepter sa contre-offre</button><button data-a="coup" data-i="refuser">Refuser et continuer<small>La tension monte</small></button></div>`;
-      if (U.sous === 'offres') return `${tete}<div class="choix">${c.offres.map((o, i) => { const k = M.chanceOffre(S, i); return `<button data-a="offre" data-i="${i}" ${k.possible ? '' : 'disabled'}>${M.dater(S, o.t)}<small class="n${k.n}">${k.possible ? k.niveau + (o.nrj ? ' · −15 énergie' : '') : 'Pas assez de cash'}</small></button>`; }).join('')}</div><button class="cta sec" data-a="retour">Continuer à parler</button>`;
-      const b = (i, t, d) => `<button data-a="coup" data-i="${i}">${t}<small>${d}</small></button>`;
-      return `${tete}<div class="coups">${b('ecouter', 'Écouter', n.su ? 'Tu connais déjà son besoin' : 'Découvrir ce qui compte vraiment')}${b('nommer', 'Nommer l’émotion', c.nommer)}${b('silence', 'Se taire', 'Fort si la confiance est là')}${b('pousser', 'Hausser le ton', c.pousser)}<button class="large" data-a="offres">Faire une proposition<small>Encore ${n.tours} échange${n.tours > 1 ? 's' : ''}</small></button></div>`;
+      const n = S.nego, c = M.CREANCIERS[n.id], qui = n.id === 'eclair' ? 'cedric' : n.id, hu = n.fin ? (n.fin.ok ? 'joie' : 'colere') : n.tens >= 6 ? 'colere' : n.tens >= 4 ? 'souci' : 'neutre';
+      const t = `<div class="dia">${b2(qui, hu, !n.fin)}<div class="bulle"><b>${Dessin.NOMS[qui]}</b>${esc(n.dit)}</div></div><div class="duel"><div>Confiance<div class="barre"><i style="width:${n.conf * 10}%"></i></div></div><div class="t">Tension<div class="barre"><i style="width:${n.tens * 10}%"></i></div></div></div>`;
+      if (n.fin) return `${t}<h2>${n.fin.ok ? 'Accord trouvé' : 'Pas d’accord'}</h2><p class="res">${n.fin.ok ? esc(n.fin.t) + '.' : 'Tu pourras réessayer un autre jour.'}</p>${U.res ? past(U.res.e) : ''}<button class="cta" data-a="finnego">Continuer</button>`;
+      if (n.contre !== null) return `${t}<div class="choix"><button data-a="coup" data-i="accepter">Marché conclu</button><button data-a="coup" data-i="refuser">Non, pas à ce prix</button></div>`;
+      if (U.sous === 'offres') return `${t}<div class="choix">${c.offres.map((o, i) => { const k = M.chanceOffre(S, i); return `<button data-a="offre" data-i="${i}" ${k.possible ? '' : 'disabled'}>${M.dater(S, o.t)}<small class="n${k.n}">${k.possible ? k.niveau : 'Pas assez de cash'}</small></button>`; }).join('')}<button data-a="retour">Continuer à parler</button></div>`;
+      const b = (i, n) => `<button data-a="coup" data-i="${i}">${I[i === 'nommer' ? 'coeur' : i]}${n}</button>`; return `${t}<div class="coups">${b('ecouter', 'Écouter')}${b('nommer', 'Comprendre')}${b('silence', 'Se taire')}${b('pousser', 'Hausser le ton')}</div><button class="cta" data-a="offres">Proposer un accord · ${n.tours} échange${n.tours > 1 ? 's' : ''}</button>`;
     },
     soir() {
-      acteur('heros', humeurHeros());
-      const d = S.dettes.filter(d => d.solde > 0), min = Math.min(...d.map(x => x.solde)), maxT = Math.max(...d.map(x => x.taux));
-      const jl = S.journal.filter(l => l.j === S.jour), g = jl.reduce((t, l) => t + l.res, 0), c = jl.reduce((t, l) => t + l.cash, 0);
-      return `<h2>Le soir, les comptes</h2><div class="lignes">${ligne('Gagné aujourd’hui', signe(g), '', 'ce que tu as produit, moins tes dépenses')}${ligne('Passé par ton Mobile Money', signe(c), '', c < g ? 'une partie n’est pas encore payée' : c > g ? 'avec de l’argent gagné avant ou emprunté' : 'tout a été payé aujourd’hui')}</div>
-${S.faim ? '<div class="info ko">Pas assez pour les repas ce soir. L’énergie baisse.</div>' : ''}
-<h3>Qui payer ce soir ?</h3><div class="reste"><span>Il te reste</span><b id="reste"></b></div>
-${d.map(x => `<div class="curs"><header><label for="v_${x.id}">${x.nom}</label><b id="m_${x.id}">0 F</b></header><small>${F(x.solde)}${x.taux ? ` · <em>${String(x.taux * 100).replace('.', ',')} % par jour</em>` : ' · sans intérêts'}${x.solde === min && d.length > 1 ? ' · la plus petite' : ''}${x.ech ? ` · ${F(reste(x))} ${quand(x.ech.jour)}` : ''}${x.remise ? ` · soldée à ${F(M.pourSolder(x))}` : ''}</small><input type="range" id="v_${x.id}" data-v="${x.id}" min="0" step="500"></div>`).join('')}
-<div class="curs"><header><label for="v_reserve">Ta réserve</label><b id="m_reserve">0 F</b></header><small>${F(S.reserve)} de côté · personne ne peut la prélever</small><input type="range" id="v_reserve" data-v="reserve" min="0" step="500"></div>
-<button class="cta colle" data-a="dormir">Dormir</button>`;
+      const d = S.dettes.filter(d => d.solde > 0); const av = { afi: 'afi', kodjo: 'kodjo', eclair: 'cedric' };
+      return `<div class="soirt"><h2>Qui payer ce soir ?</h2><b id="reste"></b></div>${S.faim ? '<div class="info ko">Pas assez pour manger ce soir.</div>' : ''}${d.map(x => `<div class="curs"><i>${Dessin.buste(av[x.id], 'neutre', S.perso)}</i><div><header><label for="v_${x.id}">${x.nom.replace(', loyer', '')} <small>${F(x.solde)}${x.taux ? ` · <em>${String(x.taux * 100).replace('.', ',')} %/jour</em>` : ''}</small></label><b id="m_${x.id}">0 F</b></header><input type="range" id="v_${x.id}" data-v="${x.id}" min="0" step="500"></div></div>`).join('')}<div class="curs"><i>${I.reserve}</i><div><header><label for="v_reserve">Réserve <small>${F(S.reserve)}</small></label><b id="m_reserve">0 F</b></header><input type="range" id="v_reserve" data-v="reserve" min="0" step="500"></div></div><button class="cta" data-a="dormir">Dormir</button>`;
     },
-    bilan() {
-      const b = U.bilan, d = b.avant - b.dettes; acteur('heros', d > 0 ? 'joie' : d < 0 ? 'souci' : humeurHeros());
-      return `${b.paliers.map(id => { const p = M.PALIERS.find(p => p.id === id); return `<div class="revele"><b>${p.nom} sort de l’eau</b>${p.effet}</div>`; }).join('')}<h2>${d > 0 ? `L’eau a baissé de ${F(d)}` : d < 0 ? `L’eau est montée de ${F(-d)}` : 'L’eau n’a pas bougé'}</h2>
-${b.alertes.map(a => `<div class="info ${a.ok ? '' : 'ko'}">${esc(a.t)}</div>`).join('')}
-<div class="lignes">${b.interets ? ligne('Intérêts de la nuit', signe(-b.interets)) : ''}${ligne('Résultat du jour', signe(b.resultat))}${ligne('Patrimoine net', signe(b.patrimoine), 'tot', 'ce que tu possèdes moins ce que tu dois')}</div>
-<button class="cta colle" data-a="finbilan">${S.fini ? 'Voir ta semaine' : 'Jour ' + S.jour}</button>`;
-    },
-    fin() {
-      const x = M.fin(S), d = M.totalDettes(S); acteur('heros', d < 200000 ? 'joie' : 'neutre');
-      return `<p class="lieu">Fin du prologue</p><h2>${x.t}</h2><p class="dit">${x.x}</p>
-<div class="lignes">${ligne('Dette', `${F(230000)} → ${F(d)}`)}${ligne('Patrimoine net', `${F(-71000)} → ${F(M.patrimoine(S))}`)}${ligne('Intérêts et pénalités', F(x.interets))}${ligne('Réserve', F(S.reserve))}${S.drap.sansToit ? ligne('Ton logement', 'à regagner') : ''}</div>
-<h3>${x.acquis.length ? 'Ce que tu as pratiqué' : 'Rien tenté de nouveau cette fois'}</h3><div class="acquis">${x.acquis.map(a => `<div><b>${a.t}</b><span class="note">${a.x}</span></div>`).join('')}</div>
-${x.acquis.length < M.ACQUIS.length ? `<p class="note" style="margin-top:12px">Il reste ${M.ACQUIS.length - x.acquis.length} stratégies à découvrir dans une autre semaine.</p>` : ''}
-<button class="cta" data-a="rejouer">Jouer une autre semaine</button><button class="cta sec" data-a="memegraine">Rejouer les mêmes événements, autrement</button>`;
-    },
+    bilan() { const b = U.bilan, d = b.avant - b.dettes; return `${b.paliers.map(id => { const p = M.PALIERS.find(p => p.id === id); return `<div class="revele"><b>${p.nom} revit</b>${p.effet}</div>`; }).join('')}<h2>${d > 0 ? `L’eau baisse de ${F(d)}` : d < 0 ? `L’eau monte de ${F(-d)}` : 'L’eau ne bouge pas'}</h2>${b.alertes.map(a => `<div class="info ${a.ok ? '' : 'ko'}">${esc(a.t)}</div>`).join('')}<div class="trois"><div><b class="${b.resultat < 0 ? 'moins' : 'plus'}">${b.resultat > 0 ? '+' : ''}${F(b.resultat)}</b>gagné ce jour</div><div><b class="moins">${F(-b.interets)}</b>intérêts</div><div><b>${F(b.patrimoine)}</b>patrimoine</div></div><button class="cta" data-a="finbilan">${S.fini ? 'Voir ta semaine' : 'Se réveiller'}</button>`; },
+    fin() { const x = M.fin(S), d = M.totalDettes(S); return `<h2>${x.t}</h2><p class="res">${court(x.x)}</p><div class="trois"><div><b>${F(d)}</b>de dette, contre 230 000 F</div><div><b>${F(M.patrimoine(S))}</b>patrimoine, contre −71 000 F</div><div><b>${F(x.interets)}</b>d’intérêts payés</div></div>${x.acquis.length ? `<h3 style="margin-top:14px;font-size:17px">${x.acquis.length} stratégies pratiquées sur ${M.ACQUIS.length}</h3><div class="acquis">${x.acquis.map(a => `<div><b>${a.t}</b>${a.x}</div>`).join('')}</div>` : ''}<button class="cta" data-a="rejouer">Jouer une autre semaine</button><button class="cta sec" data-a="memegraine">Mêmes événements, autres choix</button>`; }
+  };
+
+  /* ---------- pleine page : argent, toi ---------- */
+  const ligne = (a, b, c = '', s = '') => `<div class="${c}"><span>${a}${s ? `<small>${s}</small>` : ''}</span><b>${b}</b></div>`, signe = n => `<span class="${n > 0 ? 'plus' : n < 0 ? 'moins' : ''}">${n > 0 ? '+' : ''}${F(n)}</span>`;
+  const PAGES = {
     argent() {
       const actifs = S.cash + S.reserve + S.equip + M.totalCreances(S), dt = M.totalDettes(S), t = actifs + dt || 1;
-      return `<h2>Ton argent</h2><div class="lignes">${ligne('Patrimoine net', signe(M.patrimoine(S)), 'tot')}</div><div class="patri"><i style="flex:${actifs / t}"></i><i style="flex:${dt / t}"></i></div><div class="lignes">${ligne('Ce que tu possèdes', F(actifs), 'tot')}${ligne('Mobile Money', F(S.cash))}${ligne('Réserve', F(S.reserve))}${ligne('À recevoir', F(M.totalCreances(S)))}${ligne('Matériel', F(S.equip))}${ligne('Ce que tu dois', F(dt), 'tot')}</div>
-${S.reserve && !S.fini ? `<button class="cta sec" data-a="retirer">Reprendre ${F(Math.min(5000, S.reserve))} dans la réserve</button>` : ''}
+      return `<h2>Ton argent</h2><div class="lignes">${ligne('Patrimoine net', signe(M.patrimoine(S)), 'tot')}</div><div class="patri"><i style="flex:${actifs / t}"></i><i style="flex:${dt / t}"></i></div><div class="lignes">${ligne('Ce que tu possèdes', F(actifs), 'tot')}${ligne('Mobile Money', F(S.cash))}${ligne('Réserve', F(S.reserve))}${ligne('À recevoir', F(M.totalCreances(S)))}${ligne('Matériel', F(S.equip))}${ligne('Ce que tu dois', F(dt), 'tot')}</div>${S.reserve && !S.fini && S.phase !== 'soir' ? `<button class="cta sec" data-a="retirer">Reprendre ${F(Math.min(5000, S.reserve))} dans la réserve</button>` : ''}
 <h3>Tes dettes</h3><div class="lignes">${S.dettes.map(d => ligne(d.nom, d.solde ? F(d.solde) : 'Soldée', d.solde ? '' : 'plus', d.solde ? [d.taux ? String(d.taux * 100).replace('.', ',') + ' % par jour, soit ' + F(d.solde * d.taux) : 'sans intérêts', d.ech ? F(reste(d)) + ' ' + quand(d.ech.jour) : '', d.accord ? 'accord : ' + d.accord : ''].filter(Boolean).join(' · ') : '')).join('')}</div>
 <h3>À recevoir</h3><div class="lignes">${S.creances.length ? S.creances.slice().sort((a, b) => a.jour - b.jour).map(c => ligne(esc(c.nom), F(c.montant), '', esc(c.quoi) + (c.jour > M.JOURS ? ', après la semaine' : ', jour ' + c.jour))).join('') : '<p class="note">Rien en attente.</p>'}</div>
 <h3>Journal</h3><div class="lignes">${S.journal.length ? S.journal.slice().reverse().slice(0, 40).map(l => ligne(esc(l.nom), signe(l.cash || l.res), '', `jour ${l.j} · ${{ revenu: 'encaissé', facture: 'facturé, pas encore payé', encaissement: 'facture payée', depense: 'dépense', dette: 'remboursement', interet: 'ajouté à la dette', troc: 'dette effacée par un accord', emprunt: 'argent emprunté', vente: 'objet vendu', placement: 'mise', perte: 'perdu', remise: 'remise accordée' }[l.type]}`)).join('') : '<p class="note">Ta première journée n’a pas commencé.</p>'}</div>`;
     },
     toi() {
-      const j = (n, v, t) => `<div style="display:block"><span style="display:flex;justify-content:space-between"><span>${n}</span><b>${v}</b></span><div class="barre ${v < 30 ? 'bas' : ''}"><i style="width:${v}%"></i></div><small>${t}</small></div>`;
-      return `<div style="height:170px;width:156px;margin:0 auto">${Dessin.buste('heros', humeurHeros(), S.perso)}</div><h2 style="text-align:center;margin-top:10px">${esc(S.perso.nom)}</h2>
-<div class="lignes">${j('Énergie', S.nrj, 'Sous 30, ton travail est payé un quart de moins.')}${j('Réputation', S.rep, 'Plus de ventes, des relances plus efficaces.')}${j('Proches', S.pro, 'Au-dessus de 45, quelqu’un peut t’héberger.')}</div>
-<h3>Compétences</h3><div class="lignes">${[['Intelligence artificielle', 'ia'], ['Vente', 'vente'], ['Négociation', 'nego']].map(([n, k]) => ligne(n, `niveau ${S.comp[k]} sur 3`)).join('')}</div>
-<h3>Réglages</h3><button class="cta sec" data-a="son">Sons : ${U.son ? 'activés' : 'coupés'}</button>
-<button class="cta sec" data-a="copier">Copier ma sauvegarde</button><p class="note" id="copie" style="margin:8px 0"></p>
-<label for="code">Reprendre une sauvegarde</label><textarea id="code" placeholder="Colle ton code ici"></textarea><button class="cta sec" data-a="charger">Charger ce code</button>
-<button class="cta sec" data-a="${U.sur ? 'rejouer' : 'sur'}" ${U.sur ? 'style="background:#7c3325"' : ''}>${U.sur ? 'Oui, effacer cette partie' : 'Recommencer du début'}</button>`;
+      const j = (n, v, t) => `<div style="display:block"><span style="display:flex;justify-content:space-between"><span>${n}</span><b>${v}</b></span><div class="barre ${v < 30 ? 'bas' : ''}" style="margin:6px 0"><i style="width:${v}%"></i></div><small>${t}</small></div>`;
+      return `<div style="height:150px;width:138px;margin:0 auto">${Dessin.buste('heros', humeur(), S.perso)}</div><h2 style="text-align:center;margin-top:8px">${esc(S.perso.nom)}</h2><div class="lignes">${j('Énergie', S.nrj, 'Sous 30, ton travail est payé un quart de moins.')}${j('Réputation', S.rep, 'Plus de ventes, des relances plus efficaces.')}${j('Proches', S.pro, 'Au-dessus de 45, quelqu’un peut t’héberger.')}</div><h3>Compétences</h3><div class="lignes">${[['Intelligence artificielle', 'ia'], ['Vente', 'vente'], ['Négociation', 'nego']].map(([n, k]) => ligne(n, `niveau ${S.comp[k]} sur 3`)).join('')}</div>
+<h3>Réglages</h3><button class="cta sec" data-a="son">Musique et sons : ${U.son ? 'activés' : 'coupés'}</button><button class="cta sec" data-a="copier">Copier ma sauvegarde</button><p class="note" id="copie" style="margin:8px 0"></p><label for="code">Reprendre une sauvegarde</label><textarea id="code" placeholder="Colle ton code ici"></textarea><button class="cta sec" data-a="charger">Charger ce code</button><button class="cta sec" data-a="${U.sur ? 'rejouer' : 'sur'}" ${U.sur ? 'style="background:#7c3325"' : ''}>${U.sur ? 'Oui, effacer cette partie' : 'Recommencer du début'}</button>`;
     }
   };
+  function page(n) { const a = $('feuille'); if (a) a.remove(); U.panneau = n; if (n) $('app').insertAdjacentHTML('beforeend', typo(`<div id="feuille" role="dialog"><button class="fermer" data-a="panneau" aria-label="Fermer">${I.x}</button>${PAGES[n]()}</div>`)); }
 
-  function quelle() { if (U.vue !== 'jeu') return U.vue; if (U.bilan) return 'bilan'; if (S.fini) return 'fin'; if (S.nego) return 'nego'; return { matin: 'matin', evt1: 'evt', evt2: 'evt', actions: 'actions', soir: 'soir' }[S.phase]; }
-
-  function titre() {
-    $('app').className = 'titre'; const sv = lire();
-    $('app').innerHTML = `<div id="scene">${Dessin.ville(sv ? sv.S.perso : perso0)}<div class="accueil"><h1>Debtless</h1><p>Aguéla est sous l’eau, et l’eau, c’est ta dette. Fais-la redescendre.</p><div class="bas">${sv ? `<button class="cta" data-a="continuer">Reprendre, jour ${sv.S.jour}</button><button class="cta sec" data-a="creer">Nouvelle partie</button>` : '<button class="cta" data-a="creer">Commencer</button>'}</div></div></div>`;
-    eau(190000, true); 
+  /* ---------- mise en scène ---------- */
+  const voile = f => { occupe = true; $('voile').className = 'on'; setTimeout(() => { f(); setTimeout(() => { if ($('voile')) $('voile').className = ''; occupe = false; }, 120); }, 470); };
+  const attendre = (ms, f) => { const s = S, p = S.phase, j = S.jour; setTimeout(() => { if (S === s && S.phase === p && S.jour === j && U.vue === 'jeu') f(); }, ms); };
+  function scene(net) {
+    U.vue = 'jeu'; cadre(); Monde.tenue(S.perso); Monde.fige(false); Monde.tel(false); Monde.zoom(1); Monde.sansPnj(); Monde.humeur(humeur() === 'souci' ? 'souci' : 0); const ph = S.phase; hud(); accorde(net); garder();
+    if (U.bilan || S.fini) { Monde.placer('maison'); Monde.pose(null); U.cache = 0; bas(); return; }
+    if (ph === 'matin') { Monde.placer('maison'); Monde.pose(null); U.res = null; bas(); if (S.infos.length) { son('gain'); } if (S.jour > 1) son('coq'); return; }
+    if (S.nego) { Monde.zoom(1.22); bas(); return; }
+    if (ph === 'evt1' || ph === 'evt2') return evenement();
+    if (ph === 'soir') { Monde.placer('maison'); Monde.heros.x += 64; Monde.pose('assis', { siege: 40, dir: -1 }); Monde.zoom(1.08); V = {}; bas(); return; }
+    Monde.pose(null); bas();
   }
-  function creation() {
-    $('app').className = ''; quiAvant = '';
-    $('app').innerHTML = `<div id="feuille" class="plein"><h2 style="font-size:32px">Qui remonte la pente ?</h2><p class="dit">Tu écris pour vivre. Ton plus gros client vient de te remplacer par une IA.</p><label for="nom0">Ton prénom dans le jeu</label><input type="text" id="nom0" maxlength="16" autocomplete="off" value="${esc(cree.nom)}"><h3>Allure</h3><div class="looks">${[0, 1, 2].map(i => `<button data-a="look" data-i="${i}" aria-pressed="${cree.look === i}" aria-label="Allure ${i + 1}">${Dessin.buste('heros', 'neutre', { ...cree, look: i })}</button>`).join('')}</div><h3>Tissu</h3><div class="tissus">${Dessin.TENUES.map((t, i) => `<button data-a="tenue" data-i="${i}" aria-pressed="${cree.tenue === i}" aria-label="Tissu ${['vert', 'or', 'rouge'][i]}" style="background-image:radial-gradient(circle,${t[1]} 0 22%,${t[2]} 23% 46%,${t[0]} 47%)"></button>`).join('')}</div><button class="cta" data-a="lancer" style="margin-top:26px">Entrer dans Aguéla</button></div>`;
+  function evenement() {
+    const e = M.evt(S.evt), b = BREF[S.evt]; Monde.pose(null); if (U.res) { U.arrive = 1; bas(); return; } U.arrive = 0; bas(); const ouvrir = () => { if (!S.evt || S.evt !== e.id || U.arrive) return; U.arrive = 1; bas(); };
+    if (b.m === 'pers') { const l = { ...Gens.CAST[e.qui] }; Monde.venir(e.id, l, Monde.heros.x > 3300 ? -1 : 1, () => { Monde.zoom(1.18); if (e.id === 'harcele' || e.id === 'cousin') Monde.pnj('parle', 'souci'); if (e.id === 'cadenas') Monde.pnj('parle', 'colere'); ouvrir(); }); }
+    else if (b.m === 'tel' || b.m === 'appel') { attendre(650, () => { son('tel'); Monde.tel(true); Monde.zoom(1.14); }); attendre(1350, ouvrir); }
+    else if (b.m === 'radio') { attendre(300, () => Monde.zoom(1.1)); attendre(900, ouvrir); } else { Monde.humeur('souci'); attendre(800, () => { Monde.zoom(1.14); ouvrir(); }); }
   }
-  const ICO = { jeu: '<path d="M3 21V9l6-4v16M9 21V11h6v10M15 21V7l6 3v11M1 21h22"/>', argent: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M15 15h3"/>', toi: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>' };
-  function rendre() {
-    if (U.vue === 'titre') return titre(); if (U.vue === 'creation') return creation();
-    if (!$('jauges')) {
-      $('app').className = ''; quiAvant = '';
-      $('app').innerHTML = `<div id="scene">${Dessin.ville(S.perso)}<div id="haut"><div><small>Tu dois encore</small><div class="gros" id="dette"></div></div><div class="j" id="jour"></div></div><div id="perso"></div><div id="nom"></div></div><div id="jauges"></div><div id="feuille" tabindex="-1"></div><nav>${[['jeu', 'Ville'], ['argent', 'Argent'], ['toi', 'Toi']].map(([k, n]) => `<button data-a="vue" data-i="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>${n}</button>`).join('')}</nav>`;
-      dernier = '';
-    }
-    const q = quelle(), plein = U.vue !== 'jeu';
-    $('scene').hidden = plein; $('scene').style.display = plein ? 'none' : ''; $('jauges').style.display = plein ? 'none' : ''; $('feuille').className = plein ? 'plein' : '';
-    $('jour').innerHTML = S.fini && !U.bilan ? '<b>7 jours</b>terminés' : `<b>Jour ${U.bilan ? U.bilan.jour : S.jour} sur ${M.JOURS}</b>${{ matin: 'Matin', evt1: 'Matin', actions: 'Journée', evt2: 'Fin de journée', soir: 'Soir' }[U.bilan ? 'soir' : S.phase] || ''}`;
-    const jg = (n, v) => `<div>${n}<b>${v}</b></div>`.replace('</b></div>', `</b></div>`);
-    $('jauges').innerHTML = `<div>Mobile Money<b>${F(S.cash)}</b></div>` + [['Énergie', S.nrj], ['Réputation', S.rep], ['Proches', S.pro]].map(([n, v]) => `<div>${n}<div class="barre ${v < 30 ? 'bas' : ''}" role="meter" aria-label="${n}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></div></div>`).join('');
-    for (const b of document.querySelectorAll('nav button')) b.dataset.i === U.vue ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-    $('feuille').innerHTML = typo(VUES[q]()); const cle = q + S.jour + S.phase + S.actions + !!U.res + U.sous; if (cle !== dernier) $('feuille').scrollTop = 0; dernier = cle;
-    if (q === 'soir') { V = {}; curseurs(); }
-    if (!plein) { eau(M.totalDettes(S)); compter(M.totalDettes(S)); }
-    garder();
+  function apresAction(i, t, a) { const e = ecarts(a); U.res = { t: court(t), e }; voler(e); hud(); accorde(); bas(); garder(); }
+  function mener(i, arg) {
+    const eau = M.totalDettes(S) > 114000, fait = p => { $('app').classList.remove('joue'); const b = $('passer'); if (b) b.remove(); Monde.jeu(null); jeu = null; const a = photo(S), t = M.agir(S, i, arg, p); if (t === null) { bas(); return; } apresAction(i, t, a); };
+    if (Jeux.a(i)) { $('app').classList.add('joue'); $('app').insertAdjacentHTML('beforeend', '<button id="passer" data-a="passer">Passer</button>'); Monde.zoom(1); jeu = Jeux.lancer(i, S.perso, fait, eau); return; }
+    occupe = true; $('carte').innerHTML = ''; ville(false); cadrer(); Monde.bloque = true; const x = Monde.heros.x; const fin = () => { occupe = false; Monde.heros.x = x; Monde.pose(null); Monde.tel(false); Monde.zoom(1); fait(1); };
+    if (i === 'repos') { Monde.zoom(1.2); Monde.pose('couche'); Monde.parler('Zzz…', 2); setTimeout(fin, 2300); }
+    else if (i === 'proche') { Monde.zoom(1.2); Monde.heros.x = Monde.lieu() === 'maquis' ? 1466 : 966; Monde.pose('mange', { siege: 40, dir: Monde.lieu() === 'maquis' ? -1 : 1 }); Monde.parler('Merci, c’est bon !', 2); setTimeout(fin, 2500); }
+    else if (i === 'relance') { Monde.tel(true); Monde.zoom(1.2); son('tel'); Monde.parler('Bonjour, c’est pour la facture…', 2.2); setTimeout(fin, 2300); }
+    else { Monde.zoom(1.15); Monde.pose('telephone'); Monde.parler('Ah, d’accord…', 2); setTimeout(fin, 2200); }
   }
   function curseurs(actif) {
-    const tot = Object.values(V).reduce((a, b) => a + b, 0), r = S.cash - tot;
-    for (const el of document.querySelectorAll('input[data-v]')) {
-      const k = el.dataset.v, d = M.dette(S, k), plaf = Math.min(S.cash, d ? M.pourSolder(d) : S.cash), v = V[k] || 0;
-      el.max = Math.ceil(plaf / 500) * 500; el.disabled = plaf <= 0; if (el !== actif || +el.value > v + 499) el.value = Math.ceil(v / 500) * 500; el.style.setProperty('--p', (plaf ? v / plaf * 100 : 0) + '%'); $('m_' + k).textContent = d && v && v >= M.pourSolder(d) ? 'Soldée · ' + F(v) : F(v);
-      el.setAttribute('aria-valuetext', F(v));
-    }
-    $('reste').textContent = F(r);
+    const tot = Object.values(V).reduce((a, b) => a + b, 0); for (const el of document.querySelectorAll('input[data-v]')) { const k = el.dataset.v, d = M.dette(S, k), plaf = Math.min(S.cash, d ? M.pourSolder(d) : S.cash), v = V[k] || 0; el.max = Math.ceil(plaf / 500) * 500; el.disabled = plaf <= 0; if (el !== actif || +el.value > v + 499) el.value = Math.ceil(v / 500) * 500; el.style.setProperty('--p', (plaf ? v / plaf * 100 : 0) + '%'); $('m_' + k).textContent = d && v && v >= M.pourSolder(d) ? 'Soldée !' : F(v); el.setAttribute('aria-valuetext', F(v)); } $('reste').textContent = F(S.cash - tot);
   }
   const prevu = () => S.dettes.reduce((t, d) => { const v = V[d.id] || 0; return t + (v >= M.pourSolder(d) ? 0 : d.solde - v); }, 0);
+  document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.v; if (!k) return; const d = M.dette(S, k); let libre = S.cash; for (const x in V) if (x !== k) libre -= V[x]; const plaf = Math.min(libre, d ? M.pourSolder(d) : libre); V[k] = Math.max(0, Math.min(+e.target.value, plaf)); curseurs(e.target); const p = prevu(); accorde(false, p); compter(p, 1); });
 
-  document.addEventListener('input', e => {
-    const k = e.target.dataset?.v; if (!k) return; const d = M.dette(S, k); let libre = S.cash; for (const x in V) if (x !== k) libre -= V[x];
-    const plaf = Math.min(libre, d ? M.pourSolder(d) : libre); let v = Math.min(+e.target.value, plaf); V[k] = Math.max(0, v); curseurs(e.target); const p = prevu(); eau(p, true); chiffre = p; $('dette').textContent = F(p);
-  });
+  /* ---------- accueil et création ---------- */
+  function monde0(d) { if (!$('monde')) { $('app').innerHTML = '<canvas id="monde" aria-label="Le quartier d’Aguéla, animé"></canvas>'; Monde.monter($('monde'), { son, surLieu: () => { if (S && U.vue === 'jeu' && !S.fini && S.phase === 'actions' && !U.res && !U.sous && !S.nego && !occupe && $('carte')) bas(); } }); } for (const e of [...$('app').children]) if (e.id !== 'monde') e.remove(); Monde.etat({ dette: d, phase: .74, net: 1 }); Monde.bloque = true; Monde.zoom(1); Monde.sansPnj(); }
+  let balade = 0;
+  function titre() { const sv = lire(); U.vue = 'titre'; Monde.marge(0); monde0(150000); Monde.tenue(sv ? sv.S.perso : perso0); Monde.pose(null); Monde.placer('marche'); clearInterval(balade); const va = () => { if (U.vue === 'titre') Monde.aller(Monde.heros.x > 2900 ? 700 : 3300); }; va(); balade = setInterval(() => { if (U.vue !== 'titre') return clearInterval(balade); if (Monde.heros.cible == null) va(); }, 900);
+    $('app').insertAdjacentHTML('beforeend', typo(`<div class="accueil"><h1>Debtless</h1><p>Ta rue est sous l’eau, et l’eau, c’est ta dette.</p><div class="bd">${sv ? `<button class="cta" data-a="continuer">Reprendre, jour ${sv.S.jour}</button><button class="cta sec" data-a="creer">Nouvelle partie</button>` : '<button class="cta" data-a="creer">Commencer</button>'}</div></div><div id="voile"></div>`)); }
+  function creation(garde) { if (!garde) { S = null; monde0(230000); Monde.placer('maison'); Monde.etat({ dette: 90000, phase: .3, net: 1 }); Monde.zoom(1.25); $('app').insertAdjacentHTML('beforeend', '<div id="bas"><div id="carte"></div></div><div id="voile"></div>'); Monde.parler('C’est parti !', 2); } Monde.pose('salue'); Monde.tenue(cree);
+    poser(`<h2>Qui es-tu ?</h2><input type="text" id="nom0" maxlength="16" autocomplete="off" aria-label="Ton prénom dans le jeu" value="${esc(cree.nom)}"><div class="looks">${[0, 1, 2].map(i => `<button data-a="look" data-i="${i}" aria-pressed="${cree.look === i}" aria-label="Allure ${i + 1}">${Dessin.buste('heros', 'neutre', { ...cree, look: i })}</button>`).join('')}<div class="tissus">${Dessin.TENUES.map((t, i) => `<button data-a="tenue" data-i="${i}" aria-pressed="${cree.tenue === i}" aria-label="Tissu ${['vert', 'or', 'rouge'][i]}" style="background-image:radial-gradient(circle,${t[1]} 0 22%,${t[2]} 23% 46%,${t[0]} 47%)"></button>`).join('')}</div></div><button class="cta" data-a="lancer">Entrer dans Aguéla</button>`, garde); cadrer(); }
+
+  /* ---------- gestes ---------- */
+  function neuve(g, p) { S = M.nouveau(g ?? (Math.random() * 4294967296 >>> 0), { ...(p || cree) }); U = { vue: 'jeu', res: null, sous: null, bilan: null, son: U.son, arrive: 0, panneau: null }; chiffre = null; const h = $('hud'); if (h) h.remove(); for (const id of ['bas', 'feuille']) if ($(id)) $(id).remove(); voile2(() => scene(1)); }
+  const voile2 = f => { if (!$('voile')) $('app').insertAdjacentHTML('beforeend', '<div id="voile"></div>'); $('voile').className = 'on'; occupe = true; setTimeout(() => { f(); $('voile').className = 'on'; setTimeout(() => { $('voile').className = ''; occupe = false; }, 130); }, 460); };
+  const jouerCoup = (c, i) => { const a = photo(S); M.jouerNego(S, c, i); if (S.nego.fin) { const e = ecarts(a); U.res = { t: '', e }; son(S.nego.fin.ok ? 'palier' : 'perte'); hud(); accorde(); } else son('tape'); bas(1); garder(); };
   const faire = {
-    creer() { cree = { ...perso0 }; U.vue = 'creation'; }, continuer() { const d = lire(); S = d.S; U = { ...U, ...d.U }; },
-    look(i) { cree.nom = $('nom0').value; cree.look = +i; }, tenue(i) { cree.nom = $('nom0').value; cree.tenue = +i; },
-    lancer() { cree.nom = $('nom0').value.trim() || 'Sèna'; neuve(); },
-    vue(i) { U.vue = i; U.sur = false; },
-    suite() { if (S.phase === 'actions') { U.res = null; if (S.actions >= M.actionsMax) M.suivant(S); } else { U.res = null; M.suivant(S); } },
-    choix(i) { const a = photo(S), t = M.choisir(S, +i); U.res = { t, e: ecarts(a, photo(S)) }; bruit(a); },
-    agir(i) { if (i === 'nego' || i === 'apprendre') { U.sous = i; return; } mener(i); },
-    apprendre(i) { U.sous = null; mener('apprendre', i); }, ouvrir(i) { U.sous = null; U.res = null; M.agir(S, 'nego', i); }, retour() { U.sous = null; },
-    offres() { U.sous = 'offres'; }, coup(i) { jouer(i); }, offre(i) { U.sous = null; jouer('proposer', +i); },
-    finnego() { S.nego = null; U.res = null; U.sous = null; if (S.actions >= M.actionsMax) M.suivant(S); },
-    dormir() { const b = M.finJour(S, V); U.bilan = b; V = {}; son(b.paliers.length ? 'palier' : b.dettes < b.avant ? 'eau' : 'perte'); },
-    finbilan() { U.bilan = null; }, retirer() { M.retirer(S, 5000); }, son() { U.son = !U.son; }, sur() { U.sur = true; },
-    copier() { const t = coder({ S, U }); const ok = () => { $('copie').textContent = 'Code copié. Garde-le dans une note ou envoie-le-toi.'; }, ko = () => { $('code').value = t; $('code').select(); $('copie').textContent = 'Copie refusée par le navigateur : sélectionne le code ci-dessous.'; }; try { navigator.clipboard.writeText(t).then(ok, ko); } catch (e) { ko(); } return 1; },
-    charger() { try { const d = decoder($('code').value); if (d.S.v !== 1) throw 0; S = d.S; U = { ...U, ...d.U, vue: 'jeu' }; } catch (e) { $('copie').textContent = 'Ce code n’est pas valide. Vérifie qu’il est complet.'; return 1; } },
-    rejouer() { cree = { ...S.perso }; U.vue = 'creation'; U.sur = false; }, memegraine() { neuve(S.graine, S.perso); }
+    creer() { cree = { ...perso0 }; U.vue = 'creation'; voile2(() => creation()); }, continuer() { const d = lire(); if (!d) return creation(); S = d.S; U = { ...U, res: d.U.res && d.U.res.e && Array.isArray(d.U.res.e) ? d.U.res : null, bilan: d.U.bilan, son: d.U.son !== false, sous: null }; if (d.U.res && !U.res && (S.phase === 'evt1' || S.phase === 'evt2')) M.suivant(S); if (S.phase === 'actions' && S.actions >= 2 && !U.res && !S.nego) M.suivant(S); Son.activer(U.son); chiffre = null; voile2(() => scene(1)); },
+    look(i) { cree.nom = $('nom0').value; cree.look = +i; creation(1); }, tenue(i) { cree.nom = $('nom0').value; cree.tenue = +i; creation(1); }, lancer() { cree.nom = $('nom0').value.trim() || 'Sèna'; neuve(); },
+    panneau(i) { U.sur = false; page(U.panneau === i ? null : i || null); },
+    voyage(i) { page(null); Monde.voyager(i, () => { if (S.phase === 'actions') bas(); }); $('carte').innerHTML = ''; },
+    suite() { U.res = null; if (S.phase === 'actions') { if (S.actions >= M.actionsMax) { M.suivant(S); S.phase === 'soir' ? voile(() => scene(1)) : scene(); } else { accorde(); Monde.zoom(1); bas(); } return; } const p = S.phase; Monde.partir(); Monde.tel(false); M.suivant(S); if (S.phase === 'soir') voile(() => scene(1)); else if (p === 'matin') scene(); else { const n = Monde; n.zoom(1); U.arrive = 0; hud(); accorde(); bas(); garder(); } },
+    choix(i) { const a = photo(S), t = M.choisir(S, +i), e = ecarts(a); U.res = { t: court(t), e }; voler(e); Monde.pnj(e.some(x => x[1] === 'proches' && x[0] < 0) ? 'debout' : 'salue'); hud(); accorde(); bas(); garder(); },
+    agir(i) { if (i === 'apprendre') { U.sous = i; bas(); return; } mener(i); }, apprendre(i) { U.sous = null; mener('apprendre', i); }, retour() { U.sous = null; bas(1); },
+    ouvrir(i) { U.res = null; const x = { afi: 950, kodjo: 3530, eclair: 3690 }[i]; $('carte').innerHTML = ''; ville(false); cadrer(); Monde.bloque = true; occupe = true; Monde.aller(x, () => { occupe = false; Monde.heros.dir = i === 'kodjo' ? -1 : 1; Monde.zoom(1.22); M.agir(S, 'nego', i); hud(); bas(); garder(); }); },
+    offres() { U.sous = 'offres'; bas(1); }, coup(i) { jouerCoup(i); }, offre(i) { U.sous = null; jouerCoup('proposer', +i); },
+    finnego() { S.nego = null; U.res = null; U.sous = null; Monde.zoom(1); if (S.actions >= M.actionsMax) { M.suivant(S); S.phase === 'soir' ? voile(() => scene(1)) : scene(); } else { accorde(); bas(); garder(); } },
+    passer() { if (jeu) jeu.abandon(); },
+    dormir() { const v = V; V = {}; const b = M.finJour(S, v); U.bilan = b; garder(); $('carte').innerHTML = ''; ville(false); cadrer(); Monde.bloque = true; Monde.pose(null); Monde.zoom(1); hud(); accorde(); son(b.dettes < b.avant ? 'eau' : 'perte'); occupe = true; setTimeout(() => { occupe = false; if (b.paliers.length) son('palier'); bas(); }, 1500); },
+    finbilan() { U.bilan = null; if (S.fini) { scene(); return; } voile(() => { Monde.aube(); scene(1); }); },
+    retirer() { M.retirer(S, 5000); page('argent'); hud(); garder(); }, son() { U.son = !U.son; Son.activer(U.son); page('toi'); garder(); }, sur() { U.sur = true; const y = $('feuille').scrollTop; page('toi'); $('feuille').scrollTop = y; },
+    copier() { const t = coder({ S, U: { res: U.res, bilan: U.bilan, son: U.son } }), ok = () => { $('copie').textContent = 'Code copié. Garde-le dans une note ou envoie-le-toi.'; }, ko = () => { $('code').value = t; $('code').select(); $('copie').textContent = 'Copie refusée par le navigateur : sélectionne le code ci-dessous.'; }; try { navigator.clipboard.writeText(t).then(ok, ko); } catch (e) { ko(); } },
+    charger() { try { const d = decoder($('code').value); if (d.S.v !== 1) throw 0; localStorage.setItem(CLE, JSON.stringify(d)); page(null); $('hud').remove(); faire.continuer(); } catch (e) { $('copie').textContent = 'Ce code n’est pas valide. Vérifie qu’il est complet.'; } },
+    rejouer() { cree = { ...S.perso }; U.vue = 'creation'; U.sur = false; U.panneau = null; U.bilan = null; voile2(() => creation()); }, memegraine() { neuve(S.graine, S.perso); }
   };
-  function neuve(g, p) { S = M.nouveau(g ?? (Math.random() * 4294967296 >>> 0), { ...(p || cree) }); U = { vue: 'jeu', res: null, sous: null, bilan: null, son: U.son }; chiffre = null; quiAvant = ''; $('app').innerHTML = ''; }
-  function bruit(a) { const b = photo(S), g = (b.cash + b['à recevoir'] - b.dette) - (a.cash + a['à recevoir'] - a.dette); son(g > 0 ? 'gain' : g < 0 ? 'perte' : 'tape'); }
-  function mener(i, arg) { const a = photo(S), n = M.actionsDispo(S).find(x => x.id === i).nom, t = M.agir(S, i, arg); if (t === null) return; U.res = { n, t, e: ecarts(a, photo(S)) }; bruit(a); }
-  function jouer(c, i) { const a = photo(S); M.jouerNego(S, c, i); if (S.nego.fin) { U.res = { t: '', e: ecarts(a, photo(S)) }; son(S.nego.fin.ok ? 'gain' : 'perte'); } }
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (!['choix', 'agir', 'dormir', 'coup', 'offre', 'apprendre'].includes(b.dataset.a)) son('tape');
-    if (faire[b.dataset.a](b.dataset.i)) return; rendre();
-  });
-  addEventListener('resize', () => { if (U.vue === 'titre') eau(190000, true); else if (U.vue === 'jeu' && $('jauges')) eau(S.phase === 'soir' && !U.bilan ? prevu() : M.totalDettes(S), true); });
-  rendre();
-  window.__jeu = { etat: () => S, ui: () => U };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || occupe) return; Son.demarrer(); if (!['choix', 'dormir', 'coup', 'offre'].includes(b.dataset.a)) son('tape'); faire[b.dataset.a](b.dataset.i); });
+  document.addEventListener('pointerdown', () => Son.demarrer());
+  addEventListener('resize', () => { Monde.taille(); if (U.vue !== 'titre') cadrer(); }); document.addEventListener('gesturestart', e => e.preventDefault());
+  titre(); const polices = () => { if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 20px Familjen'), document.fonts.load('600 16px Hanken')]).then(() => Monde.refaire(), () => {}); }; document.readyState === 'complete' ? polices() : addEventListener('load', polices);
+  window.__jeu = { etat: () => S, ui: () => U, jeu: () => jeu, occupe: () => occupe };
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

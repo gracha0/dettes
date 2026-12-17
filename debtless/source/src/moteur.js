@@ -78,13 +78,14 @@ const Moteur = (() => {
 
   /* ---------- actions de la journée ---------- */
   const fatigue = s => s.nrj < 30 ? .75 : 1;
-  const qualite = s => fatigue(s) * (s.drap.ordiMalade ? .7 : 1);
+  const perf = s => s.perf || 1;
+  const qualite = s => perf(s) * fatigue(s) * (s.drap.ordiMalade ? .7 : 1);
   const prix = {
     article: s => a100(9500 * s.eco.redaction * qualite(s)),
     ia: s => a100(9000 * s.eco.ia * (1 + .25 * (s.comp.ia - 1)) * qualite(s)),
     pack: s => a100((15000 + 2500 * s.comp.ia + 1500 * (s.comp.vente - 1)) * qualite(s))
   };
-  const chancePack = s => borne(.22 + s.rep * .004 + s.comp.vente * .1 + (s.drap.piste || 0) * .1 - (s.drap.offre || 0) * .12, .1, .9);
+  const chancePack = s => borne(.22 + s.rep * .004 + s.comp.vente * .1 + (s.drap.piste || 0) * .1 - (s.drap.offre || 0) * .12 + (perf(s) - 1) * .7, .08, .95);
   const chanceRelance = s => Math.min(.95, .35 + s.rep * .003 + s.comp.nego * .15);
   const coutApp = (s, c) => s.paliers.includes('cyber') ? 0 : c;
 
@@ -108,10 +109,12 @@ const Moteur = (() => {
       } },
     { id: 'marche', lieu: 'Grand marché', nom: 'Décharger au marché', nrj: -30,
       det: () => '5 500 F en main ce soir', si: s => !s.paliers.includes('stand'),
-      f: s => { gagner(s, 'Journée au marché', 5500); bouge(s, { pro: 2 }); return 'Des sacs, du soleil, des blagues. 5 500 F comptés dans ta main, sans facture et sans attente.'; } },
+      f: s => { gagner(s, 'Journée au marché', a100(5500 * perf(s))); bouge(s, { pro: 2 }); return 'Des sacs, du soleil, des blagues. L’argent dans ta main, sans facture et sans attente.'; } },
     { id: 'stand', lieu: 'Rue du Marché', nom: 'Tenir un stand', nrj: -25, si: s => s.paliers.includes('stand'),
-      det: s => `${f(a100(9000 * (.8 + s.rep / 250)))} en main ce soir`,
-      f: s => { const m = gagner(s, 'Stand au marché', a100(9000 * (.8 + s.rep / 250))); bouge(s, { rep: 2 }); return `L’eau a libéré la rue et les clients sont revenus. ${f(m)} en une demi-journée.`; } },
+      det: s => `${f(a100(9000 * perf(s) * (.8 + s.rep / 250)))} en main ce soir`,
+      f: s => { const m = gagner(s, 'Stand au marché', a100(9000 * perf(s) * (.8 + s.rep / 250))); bouge(s, { rep: 2 }); return `L’eau a libéré la rue et les clients sont revenus. ${f(m)} en une demi-journée.`; } },
+    { id: 'livraison', lieu: 'Station', nom: 'Livrer des colis', nrj: -25, det: () => 'environ 6 000 F ce soir',
+      f: s => { gagner(s, 'Livraisons', a100(6000 * perf(s))); bouge(s, { pro: 1 }); return 'Tous les colis sont arrivés. Dossou te paie ta part sur-le-champ.'; } },
     { id: 'nego', lieu: 'Quartier financier', nom: 'Négocier une dette', nrj: -15, si: s => s.dettes.some(d => d.solde > 0 && !d.accord),
       det: () => 'Un face-à-face pour changer les conditions', special: 'nego' },
     { id: 'apprendre', lieu: 'Pôle formation', nom: 'Apprendre', nrj: -15, si: s => s.comp.ia < 3 || s.comp.vente < 3 || s.comp.nego < 3,
@@ -135,7 +138,8 @@ const Moteur = (() => {
   ];
   const actionsDispo = s => ACTIONS.filter(a => !a.si || a.si(s)).map(a => ({ ...a, detail: a.det(s), possible: s.nrj + a.nrj >= 0 }));
 
-  function agir(s, id, arg) {
+  function agir(s, id, arg, p) { s.perf = p || 1; const r = agir0(s, id, arg); delete s.perf; return r; }
+  function agir0(s, id, arg) {
     const a = ACTIONS.find(x => x.id === id); if (!a || s.nrj + a.nrj < 0) return null;
     if (id === 'nego') { ouvrirNego(s, arg); bouge(s, { nrj: a.nrj }); s.actions++; return ''; }
     let txt;
