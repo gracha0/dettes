@@ -19,6 +19,14 @@ const Dessin = (() => {
     cliente: { p: 'a', t: ['#35618a', '#f0dcc0', '#244663'], g: 2, col: 'veste', tete: 'afro', boucles: 1 },
     chef: { p: 'b', t: ['#dfe3dc', '#8aa096', '#b9c2ba'], g: 2, col: 'chemise', tete: 'degrade', lunettes: 1 },
     voisine: { p: 'd', t: ['#8a3f63', '#f4cf8a', '#642a46'], g: 0, col: 'boubou', tete: 'foulard', boucles: 1, rides: 1 },
+    maman: { p: 'a', t: ['#1f7a5a', '#f0cf7c', '#0f4a36'], g: 0, col: 'boubou', tete: 'foulard', boucles: 1, rides: 1 },
+    amourf: { p: 'a', t: ['#e0a0b0', '#fff2e4', '#a85f78'], g: 2, col: 'robe', tete: 'tresses', boucles: 1 },
+    amourh: { p: 'b', t: ['#8fb0c4', '#f0efe9', '#5f8296'], g: 2, col: 'chemise', tete: 'court' },
+    rival: { p: 'c', t: ['#7c2d1a', '#f2c14a', '#4f1a0e'], g: 2, col: 'col rond', tete: 'casquette' },
+    jeune: { p: 'd', t: ['#f0c02e', '#fff', '#b88a14'], g: 2, col: 'col rond', tete: 'chignon', boucles: 1 },
+    employe: { p: 'a', t: ['#f6f1e4', '#274b8f', '#cfc5ae'], g: 2, col: 'robe', tete: 'foulard', boucles: 1 },
+    bio2: { p: 'a', t: ['#c7d3d6', '#4a5a60', '#9aabb0'], g: 2, col: 'chemise', tete: 'degrade', lunettes: 1 },
+    mentor2: { p: 'c', t: ['#3d4a52', '#e6c9b0', '#262f35'], g: 2, col: 'veste', tete: 'court' },
     guru: { p: 'c', t: ['#17191c', '#e5b93c', '#0c0d0f'], g: 2, col: 'veste', tete: 'court', noires: 1 }
   };
   const NOMS = { afi: 'Tante Afi', kodjo: 'M. Kodjo', cedric: 'Cédric, Prêt Éclair', ruth: 'Ruth', lawson: 'Mme Lawson', cliente: '', chef: '', voisine: '', bio: 'Bio', cousin: 'Dossou', guru: 'Coach Liberté', radio: '' };

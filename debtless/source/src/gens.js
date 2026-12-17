@@ -31,17 +31,17 @@ const Gens = (() => {
   const POSES = {
     debout: t => ({ j: [.05, .02, -.07, -.1], b: [.12 + sin(t * 1.3) * .03, .28, -.1, .1], dy: sin(t * 1.6) * .6 }),
     marche: (t, v = 7) => { const p = t * v, q = p + Math.PI; const J = p => [sin(p) * .52, sin(p) * .52 - .12 - max(0, cos(p)) * .85]; const a = J(p), b = J(q); return { j: [...a, ...b], b: [-sin(p) * .5, -sin(p) * .5 + .4, sin(p) * .5, sin(p) * .5 + .4], inc: .04 }; },
-    course: t => { const p = t * 12, q = p + Math.PI; const J = p => [sin(p) * .85 + .15, sin(p) * .85 - .3 - max(0, cos(p)) * 1.3]; return { j: [...J(p), ...J(q)], b: [-sin(p) * .9, -sin(p) * .9 + 1.5, sin(p) * .9, sin(p) * .9 + 1.5], inc: .2, saut: Math.abs(sin(p)) * 6 }; },
+    course: t => { const p = t * 8.500, q = p + Math.PI; const J = p => [sin(p) * .85 + .15, sin(p) * .85 - .3 - max(0, cos(p)) * 1.3]; return { j: [...J(p), ...J(q)], b: [-sin(p) * .9, -sin(p) * .9 + 1.5, sin(p) * .9, sin(p) * .9 + 1.5], inc: .2, saut: Math.abs(sin(p)) * 6 }; },
     parle: t => { const g = sin(t * 3.1) * .3 + sin(t * 5.3) * .15; return { j: [.05, .02, -.07, -.1], b: [.55 + g, 1.75 + g, -.05, .2], dy: sin(t * 2) * .8, bouche: max(0, sin(t * 11) + sin(t * 7.3)) * .5 }; },
     ecoute: t => ({ j: [.05, .02, -.07, -.1], b: [.35, 2.2, -.1, .1], tete: sin(t * 1.2) * .05 }),
     telephone: t => ({ j: [.05, .02, -.07, -.1], b: [.5, 2.35, -.1, .1], tete: .2, tel: 1 }),
     assis: t => ({ j: [1.45, .02, 1.3, .1], b: [.55, 1.15 + sin(t * 2) * .06, .4, 1.1], assis: 1 }),
     vend: t => ({ j: [1.45, .02, 1.3, .1], b: [1 + sin(t * 1.7) * .25, 1.7 + sin(t * 1.7) * .4, .5, 1.2], assis: 1, bouche: max(0, sin(t * 6)) * .35 }),
-    coud: t => ({ j: [1.5, .15 + sin(t * 9) * .12, 1.35, .25 - sin(t * 9) * .12], b: [.85, 1.45 + sin(t * 9) * .08, .7, 1.4], assis: 1, tete: .22, inc: .12 }),
+    coud: t => ({ j: [1.5, .15 + sin(t * 5) * .12, 1.35, .25 - sin(t * 5) * .12], b: [.85, 1.45 + sin(t * 5) * .08, .7, 1.4], assis: 1, tete: .22, inc: .12 }),
     tresse: t => ({ j: [.08, .04, -.1, -.1], b: [.9 + sin(t * 5) * .1, 1.9 + sin(t * 5) * .25, .75 - sin(t * 5) * .1, 1.8 - sin(t * 5) * .25], tete: .25, inc: .1 }),
-    pile: t => { const k = (sin(t * 4.2) + 1) / 2; return { j: [.22, .05, -.2, -.28], b: [1.2 + k * 1.2, 1.7 + k * 1.1, 1.1 + k * 1.2, 1.6 + k * 1.1], inc: .18 - k * .14, pilon: k }; },
-    balaie: t => ({ j: [.2, .1, -.15, -.2], b: [.7 + sin(t * 4) * .25, .9 + sin(t * 4) * .3, .5 + sin(t * 4) * .25, .9 + sin(t * 4) * .3], inc: .45, balai: sin(t * 4) }),
-    danse: t => { const p = t * 5.2; return { j: [.25 + sin(p) * .2, -.15, -.25 + sin(p) * .2, -.55], b: [1.2 + sin(p) * .4, 2.3 + sin(p) * .5, -.7 + sin(p) * .3, .3 + sin(p) * .5], dy: -Math.abs(sin(p)) * 5, inc: sin(p) * .1, bouche: .3 }; },
+    pile: t => { const k = (sin(t * 3) + 1) / 2; return { j: [.22, .05, -.2, -.28], b: [1.2 + k * 1.2, 1.7 + k * 1.1, 1.1 + k * 1.2, 1.6 + k * 1.1], inc: .18 - k * .14, pilon: k }; },
+    balaie: t => ({ j: [.2, .1, -.15, -.2], b: [.7 + sin(t * 2.4) * .25, .9 + sin(t * 2.4) * .3, .5 + sin(t * 2.4) * .25, .9 + sin(t * 2.4) * .3], inc: .45, balai: sin(t * 2.4) }),
+    danse: t => { const p = t * 3.8; return { j: [.25 + sin(p) * .2, -.15, -.25 + sin(p) * .2, -.55], b: [1.2 + sin(p) * .4, 2.3 + sin(p) * .5, -.7 + sin(p) * .3, .3 + sin(p) * .5], dy: -Math.abs(sin(p)) * 5, inc: sin(p) * .1, bouche: .3 }; },
     porte: (t, v = 7) => { const m = POSES.marche(t, v); m.b[0] = 2.75; m.b[1] = 2.95; m.inc = 0; return m; },
     portedeux: (t, v = 7) => { const m = POSES.marche(t, v); m.b = [2.7, 3, -2.6, -3.05]; m.inc = 0; return m; },
     portefixe: t => ({ j: [.05, .02, -.07, -.1], b: [2.75, 2.95, -.1, .15], dy: sin(t * 1.6) * .6 }),
@@ -50,19 +50,19 @@ const Gens = (() => {
     pagaie: t => { const k = sin(t * 2.4); return { j: [.16, .04, -.2, -.25], b: [1.5 + k * .45, 1.1 + k * .6, 1.0 + k * .45, .9 + k * .5], inc: .1 + k * .13, pagaie: k }; },
     mange: t => { const k = max(0, sin(t * 2.2)); return { j: [1.5, .3, 1.35, .4], b: [.8 + k * .3, 1.1 + k * 1.7, .5, 1], assis: 1, tete: .12, bouche: k * .3 }; },
     salue: t => ({ j: [.05, .02, -.07, -.1], b: [2.5 + sin(t * 10) * .12, 2.9 + sin(t * 10) * .4, -.1, .1], bouche: .35 }),
-    ecrit: t => ({ j: [1.45, .02, 1.3, .1], b: [.75, 1.5 + sin(t * 17) * .07, .7, 1.55 - sin(t * 17) * .07], assis: 1, tete: .12 }),
+    ecrit: t => ({ j: [1.45, .02, 1.3, .1], b: [.75, 1.5 + sin(t * 9) * .07, .7, 1.55 - sin(t * 9) * .07], assis: 1, tete: .12 }),
     couche: t => ({ couche: 1, dy: sin(t * 1.3) * 1.2 }),
-    tape: t => ({ j: [.05, .02, -.07, -.1], b: [1.4 + sin(t * 9) * .3, 1.9 + sin(t * 9) * .6, 1.3 - sin(t * 9) * .3, 1.8 - sin(t * 9) * .6], bouche: .3 })
+    tape: t => ({ j: [.05, .02, -.07, -.1], b: [1.4 + sin(t * 4) * .3, 1.9 + sin(t * 4) * .6, 1.3 - sin(t * 4) * .3, 1.8 - sin(t * 4) * .6], bouche: .3 })
   };
 
-  function tete(c, p, o) {
+  function tete(c, p, o) { const ga = c.globalAlpha;
     const [s, so] = PEAUX[p.peau || 0], n = '#17100d', h = p.cheveux || 'court', femme = p.f;
     c.save(); if (h === 'tresses') { c.fillStyle = n; c.beginPath(); c.moveTo(-12, -12); c.quadraticCurveTo(-19, 12, -14, 30); c.lineTo(-4, 30); c.lineTo(-1, -6); c.fill(); c.fillStyle = '#e0b85c'; for (const x of [-13, -9, -5]) c.fillRect(x - 1, 25, 2.6, 4); }
     if (h === 'afro') { c.fillStyle = n; c.beginPath(); c.arc(-2, -10, 18.500, 0, TAU); c.fill(); }
     if (h === 'chignon') { c.fillStyle = n; c.beginPath(); c.arc(-8, -22, 7.500, 0, TAU); c.fill(); }
     /* crâne et visage de trois quarts */
     c.fillStyle = s; c.beginPath(); c.moveTo(-11, -8); c.bezierCurveTo(-12, -22, 10, -24, 11.500, -9); c.bezierCurveTo(12, -6, 12, -4.500, 12.600, -2.500); c.quadraticCurveTo(13.400, -.6, 11.600, 0); c.bezierCurveTo(12, 5, 9, 10.500, 3.500, 11); c.bezierCurveTo(-4, 11, -10, 3, -11, -8); c.fill();
-    c.fillStyle = so; c.globalAlpha = .5; c.beginPath(); c.moveTo(-11, -8); c.bezierCurveTo(-11, 3, -4, 11, 3.500, 11); c.bezierCurveTo(-2, 6, -5, -2, -4.500, -12); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = so; c.globalAlpha = ga * .5; c.beginPath(); c.moveTo(-11, -8); c.bezierCurveTo(-11, 3, -4, 11, 3.500, 11); c.bezierCurveTo(-2, 6, -5, -2, -4.500, -12); c.fill(); c.globalAlpha = ga;
     c.fillStyle = so; c.beginPath(); c.ellipse(-5, -3, 2.800, 4, 0, 0, TAU); c.fill(); if (femme) { c.fillStyle = '#e0b85c'; c.beginPath(); c.arc(-5, 2.500, 1.700, 0, TAU); c.fill(); }
     const clin = (o.t * .9 + (p.g || 0)) % 4 < .13; c.fillStyle = '#fbf5ea'; if (!clin) { c.beginPath(); c.ellipse(7.200, -5, 2.500, 2, 0, 0, TAU); c.ellipse(1.200, -5, 2.300, 2, 0, 0, TAU); c.fill(); } c.fillStyle = n; if (!clin) { c.beginPath(); c.arc(8, -5, 1.450, 0, TAU); c.arc(2, -5, 1.400, 0, TAU); c.fill(); } else { c.fillRect(5, -5, 4.500, 1); c.fillRect(-1, -5, 4.500, 1); }
     c.strokeStyle = n; c.lineWidth = 1.500; c.lineCap = 'round'; const f = o.humeur === 'souci' ? 1.6 : o.humeur === 'colere' ? -1.8 : 0; c.beginPath(); c.moveTo(-1.500, -9 + f); c.quadraticCurveTo(1.500, -10.500, 4, -9 - f); c.moveTo(6, -9 - f); c.quadraticCurveTo(8.500, -10.500, 10.500, -9 + f); c.stroke();
@@ -76,7 +76,7 @@ const Gens = (() => {
     if (h === 'calotte') { c.fillStyle = '#f2ead8'; c.beginPath(); c.moveTo(-11.500, -10); c.quadraticCurveTo(-11, -25, 0, -25); c.quadraticCurveTo(11, -25, 11.500, -11); c.quadraticCurveTo(0, -15, -11.500, -10); c.fill(); c.strokeStyle = '#b9974c'; c.lineWidth = 2; c.beginPath(); c.moveTo(-11, -11.500); c.quadraticCurveTo(0, -16, 11, -12.500); c.stroke(); }
     if (h === 'casquette') { c.fillStyle = p.casquette || '#2c6a78'; c.beginPath(); c.moveTo(-12, -8); c.bezierCurveTo(-14, -26, 10, -27, 12, -11); c.lineTo(22, -9); c.quadraticCurveTo(21, -6.500, 10, -8.500); c.quadraticCurveTo(0, -12, -12, -8); c.fill(); }
     if (h === 'casque') { c.fillStyle = p.casquette || '#f0b93a'; c.beginPath(); c.moveTo(-14, -2); c.bezierCurveTo(-17, -30, 14, -30, 13.500, -9); c.lineTo(2, -10); c.lineTo(-3, 0); c.fill(); c.fillStyle = '#fff6'; c.beginPath(); c.ellipse(-3, -18, 6, 3, -.5, 0, TAU); c.fill(); }
-    if (h === 'rase') { c.globalAlpha = .55; c.beginPath(); c.moveTo(-11, -5); c.bezierCurveTo(-12, -23, 9, -24, 11.300, -11); c.quadraticCurveTo(0, -16, -6, -6); c.fill(); c.globalAlpha = 1; }
+    if (h === 'rase') { c.globalAlpha = ga * .55; c.beginPath(); c.moveTo(-11, -5); c.bezierCurveTo(-12, -23, 9, -24, 11.300, -11); c.quadraticCurveTo(0, -16, -6, -6); c.fill(); c.globalAlpha = ga; }
     if (p.lunettes) { c.strokeStyle = '#d8b25a'; c.lineWidth = 1.300; c.strokeRect(-1.500, -8, 5.500, 5.500); c.strokeRect(5.200, -8, 5.500, 5.500); }
     c.restore();
   }
@@ -98,7 +98,7 @@ const Gens = (() => {
     const [s, so] = PEAUX[p.peau || 0], e = p.e || 1; c.save(); c.translate(p.x, p.y);
     if (!p.sansombre) { c.fillStyle = 'rgba(30,14,8,.28)'; c.beginPath(); c.ellipse(4 * e, 0, (o.assis ? 34 : 25) * e, 6 * e, 0, 0, TAU); c.fill(); }
     c.scale((p.dir || 1) * e, e);
-    if (o.couche) { c.translate(-70, -34 + o.dy); c.rotate(-1.42); c.translate(0, 0); o.j = [.1, .2, -.05, .05]; o.b = [1.1, 2.6, -.1, .1]; }
+    if (o.couche) { c.translate(-70, -34 + o.dy); c.rotate(-1.42); c.translate(0, 0); o.j = [.1, .2, -.05, .05]; o.b = [.25, .5, -.1, .1]; }
     const haut = p.haut || '#d8d2c2', bas = p.bas || '#34404a', mh = rempli(c, haut), mb = rempli(c, bas), jupe = p.jupe, oh = ombre(haut), ob = ombre(bas);
     const peaubas = p.short ? s : bas, L1 = 37, L2 = 37;
     /* hauteur du bassin : le pied le plus bas touche le sol */
@@ -162,7 +162,8 @@ const Gens = (() => {
   function poule(c, x, y, dir, t, coul = '#b5532d') {
     const pic = max(0, sin(t * 4)) * 9; c.save(); c.translate(x, y); c.scale(dir, 1); c.fillStyle = 'rgba(30,14,8,.25)'; c.beginPath(); c.ellipse(0, 0, 13, 3, 0, 0, TAU); c.fill(); c.strokeStyle = '#d99a2b'; c.lineWidth = 2; c.beginPath(); c.moveTo(-2, -9); c.lineTo(-2, 0); c.moveTo(4, -9); c.lineTo(5, 0); c.stroke(); c.fillStyle = coul; c.beginPath(); c.ellipse(0, -15, 12, 8.500, -.15, 0, TAU); c.fill(); c.beginPath(); c.moveTo(-8, -17); c.lineTo(-20, -27); c.lineTo(-13, -11); c.fill(); c.beginPath(); c.moveTo(6, -18); c.lineTo(11, -27 + pic); c.lineTo(16, -25 + pic); c.lineTo(11, -12); c.fill(); c.beginPath(); c.arc(13, -27 + pic, 4.500, 0, TAU); c.fill(); c.fillStyle = '#d8342a'; c.beginPath(); c.arc(12, -32 + pic, 2.500, 0, TAU); c.fill(); c.fillStyle = '#e9b23a'; c.beginPath(); c.moveTo(17, -28 + pic); c.lineTo(22, -26 + pic); c.lineTo(17, -25 + pic); c.fill(); c.restore();
   }
-  const heros = p => [
+  const heros = p => { const q = heros0(p); if (p.aise) Object.assign(q, { manches: 1, sacados: '#5a3420' }); return q; };
+  const heros0 = p => [
     { f: 1, peau: 0, cheveux: 'tresses', haut: ['losange|#1c9a70|#f0cf7c|#0f6b4e', 'rond|#d08a2e|#fff0c9|#9c5f17', 'losange|#b5473c|#f6d79a|#842e27'][p.tenue], bas: '#2f3b4a', collier: 1, sacados: '#7a4a2a' },
     { peau: 1, cheveux: 'rase', haut: ['losange|#1c9a70|#f0cf7c|#0f6b4e', 'rond|#d08a2e|#fff0c9|#9c5f17', 'losange|#b5473c|#f6d79a|#842e27'][p.tenue], bas: '#3a3f47', sacados: '#7a4a2a' },
     { f: 1, peau: 0, cheveux: 'afro', haut: ['losange|#1c9a70|#f0cf7c|#0f6b4e', 'rond|#d08a2e|#fff0c9|#9c5f17', 'losange|#b5473c|#f6d79a|#842e27'][p.tenue], bas: '#2f3b4a', collier: 1, sacados: '#7a4a2a' }][p.look];
@@ -174,6 +175,7 @@ const Gens = (() => {
     cousin: { peau: 0, cheveux: 'casquette', haut: '#3d7f8c', bas: '#39424a', gilet: '#f0c02e' },
     cedric: { peau: 2, cheveux: 'court', haut: '#f0efe9', bas: '#26323c', manches: 1 },
     voisine: { f: 1, gros: 1, peau: 3, cheveux: 'foulard', foulard: 'feuille|#8a3f63|#f4cf8a|#642a46', haut: '#f1e4cf', bas: 'feuille|#8a3f63|#f4cf8a|#642a46', jupe: 1, bretelles: 1 },
+    maman: { f: 1, gros: 1, peau: 0, cheveux: 'foulard', foulard: 'feuille|#1f7a5a|#f0cf7c|#0f4a36', haut: 'feuille|#1f7a5a|#f0cf7c|#0f4a36', bas: 'feuille|#1f7a5a|#f0cf7c|#0f4a36', jupe: 1, collier: 1 }, amourf: { f: 1, peau: 4, cheveux: 'tresses', haut: '#e0a0b0', bas: 'rond|#7a3a6a|#f5c6a0|#4d2143', jupe: 2, collier: 1 }, amourh: { peau: 1, cheveux: 'court', haut: '#8fb0c4', bas: '#34404a', manches: 1 }, rival: { peau: 2, cheveux: 'casquette', casquette: '#7c2d1a', haut: '#7c2d1a', bas: '#2a3440' }, jeune: { f: 1, peau: 3, cheveux: 'chignon', haut: '#f0c02e', bas: '#34404a', sacados: '#3d7f8c' }, employe: { f: 1, peau: 4, cheveux: 'foulard', foulard: 'raye|#274b8f|#f2c14a|#f5efe0', haut: '#f6f1e4', bas: '#274b8f', jupe: 2 }, bio2: { peau: 0, cheveux: 'rase', haut: '#c7d3d6', bas: '#4a3d34', lunettes: 1 },
     lawson: { f: 1, peau: 2, cheveux: 'chignon', haut: '#4a2f45', bas: '#33222f', manches: 1 }, cliente: { f: 1, peau: 0, cheveux: 'afro', haut: '#35618a', bas: '#2b3440' }, chef: { peau: 1, cheveux: 'rase', haut: '#dfe3dc', bas: '#3a4650', manches: 1, lunettes: 1 }, guru: { peau: 2, cheveux: 'court', haut: '#17191c', bas: '#17191c', manches: 1 }
   };
   return { dessine, moto, zem, pirogue, chevre, poule, charge, tissu, heros, CAST, POSES, PEAUX };
