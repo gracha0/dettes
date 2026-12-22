@@ -7,9 +7,11 @@
   <meta name="theme-color" content="#f2f3f5" id="tc">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <!-- Barre d'état : même méthode que Kobo. Page sous la barre (black-translucent) et theme-color = fond affiché
-       dans le thème de l'APP (sbSync) : iOS en déduit un texte noir (fond clair) ou blanc (fond sombre). -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Barre d'état iOS : « default ». iOS dessine lui-même la barre et choisit un texte lisible.
+       « black-translucent » écrit TOUJOURS l'heure en blanc : illisible en thème clair (c'était le bug).
+       theme-color suit le fond de l'écran affiché, dans le thème de l'app (sbSync).
+       Limite iOS : le style est lu au lancement ; si le thème de l'app diffère de celui de l'iPhone, iOS garde le sien. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Dettes">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -425,7 +427,7 @@ body.bh .seg {
   flex-wrap: wrap;
 }
 .chip {
-  background: var(--soft);
+  background: var(--tile);
   border-radius: 20px;
   padding: 8px 14px;
   font-size: 13px;
@@ -1847,8 +1849,8 @@ body {
 .fch {
   flex: 1 1 auto;
   min-width: 0;
-  background: var(--hb);
-  color: var(--mu);
+  background: var(--tile);
+  color: var(--tmu);
   border-radius: 20px;
   padding: 8px 6px;
   font-size: 13px;
@@ -2548,7 +2550,19 @@ body.srting{overscroll-behavior:none;cursor:grabbing}
 .mc-del svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mg-del{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--rd)}
 /* calculateur du jour (accueil) et son bilan (Budget) */
-:root{--tile:#ebecf0;--tmu:#5d606b}html[data-theme=dark]{--tile:#2b2b33;--tmu:#a6a8b3}
+:root{--tile:#ebecf0;--tmu:#5d606b}
+.obp{display:block;width:100%;margin:10px 0 0;padding:9px 14px;border-radius:12px;background:var(--tile);color:var(--tmu);font-size:13px;font-weight:600;text-align:center}.obp.bad{color:var(--rd)}
+.cvw{max-height:46vh;overflow-y:auto;background:var(--hc);border-radius:16px;padding:10px 12px;margin-bottom:10px}.cvw.sm{max-height:none}
+.cv{display:flex;flex-direction:column;gap:10px}
+.cv-r{display:flex;flex-direction:column;max-width:84%}.cv-r.l{align-self:flex-start;align-items:flex-start}.cv-r.r{align-self:flex-end;align-items:flex-end}
+.cv-b{padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.38;white-space:pre-wrap;word-break:break-word;text-align:left}
+.cv-b b{display:block;font-size:12px;font-weight:700;margin-bottom:2px}
+.cv-r.l .cv-b{background:var(--tile);color:var(--ink);border-bottom-left-radius:5px}
+.cv-r.r .cv-b{background:var(--ink);color:var(--bg);border-bottom-right-radius:5px}
+.cv-r small{font-size:11px;color:var(--tmu);margin-top:3px}
+.cv-del{font-size:11px;color:var(--rd);font-weight:600}
+.cv-empty,.cv-more{font-size:12px;color:var(--tmu);text-align:center;margin:8px 0}
+.rp-q{flex-wrap:wrap;margin-bottom:8px}html[data-theme=dark]{--tile:#2b2b33;--tmu:#a6a8b3}
 .calc{margin:0 0 8px;background:var(--hc);border-radius:16px;padding:16px 18px 18px}
 .cl-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:500}
 .cl-chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--tile);color:var(--ink)}
@@ -2559,19 +2573,20 @@ body.srting{overscroll-behavior:none;cursor:grabbing}
 .cl-bar{display:flex;gap:4px;width:100%;height:10px;margin:14px 0 14px;padding:0}
 .cl-bar i{display:block;min-width:6px;height:100%;border-radius:99px}
 .cl-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cl-t{display:block;text-align:left;border-radius:14px;padding:12px 13px;background:var(--tile);color:var(--ink);min-width:0}
-.cl-t small{display:block;font-size:12px;color:var(--tmu)}
+.cl-tiles{align-items:stretch}
+.cl-t{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;border-radius:14px;padding:12px 13px;background:var(--tile);color:var(--ink);min-width:0}
+.cl-t small{display:block;font-size:12px;line-height:1.3;min-height:2.6em;color:var(--tmu)}
 .cl-t b{display:block;font-size:20px;font-weight:800;letter-spacing:-.3px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cl-t em{display:block;font-style:normal;font-size:11px;color:var(--tmu);margin-top:2px}
 .cl-t em.rd{color:var(--rd)}
 .cl-cta{display:block;width:100%;text-align:center;font-size:13px;font-weight:600;padding:11px;border-radius:12px;background:var(--tile);color:var(--ink)}
 .cl-hr{display:flex;align-items:center;gap:8px}
-.cl-tog{width:30px;height:30px;border-radius:50%;background:var(--tile);display:grid;place-items:center;color:var(--ink);transition:transform .3s ease}
-.cl-tog .bi{width:16px;height:16px}.calc.open .cl-tog{transform:rotate(90deg)}
+.cl-tog{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tile);display:grid;place-items:center;color:var(--ink);transition:transform .3s ease}
+.cl-tog .bi{width:18px;height:18px}.calc.open .cl-tog{transform:rotate(180deg)}
 .cl-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}.calc.open .cl-more{grid-template-rows:1fr}
 .cl-in{overflow:hidden;min-height:0}
 .cbil{margin:10px 0 0}
-.daycard.cbil .dc-ch.cb-ch{transform:none}.daycard.cbil.open .dc-ch.cb-ch{transform:rotate(90deg)}
+
 .cb-cur{font-size:13px;font-weight:500;letter-spacing:0;color:var(--tmu);margin-left:4px}
 .cbil .dc-t em.cb-why{color:var(--tmu);font-weight:500}
 .cb-box{padding:0}
@@ -2591,7 +2606,7 @@ body.srting{overscroll-behavior:none;cursor:grabbing}
 .dc-t b{display:block;font-size:24px;font-weight:800;letter-spacing:-.01em;margin:2px 0 4px}
 .dc-t em{display:block;font-style:normal;font-size:12px;font-weight:600;line-height:1.35}
 .daycard.ok em{color:var(--c-rev)}.daycard.warn em{color:var(--c-dep)}.daycard.alert em{color:var(--c-dt)}
-.dc-ch{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform .3s ease}
+.dc-ch{flex:none;width:34px;height:34px;border-radius:50%;background:var(--tile);color:var(--ink);display:grid;place-items:center;transition:transform .3s ease}
 .dc-ch .bi{width:18px;height:18px}
 .daycard.open .dc-ch{transform:rotate(180deg)}
 .dc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
@@ -3513,15 +3528,70 @@ function cacheSave() {
   }
 }
 
-async function sync(fn, ...a) {
-  try {
-    await api(fn, ...a);
-    if (/^(saveTransaction|saveExpense|saveItem|saveGoal|setDeleted)$/.test(fn)) shareSoon();
-  } catch (e) {
-    toast("\xC9chec de l\u2019enregistrement : " + (e.message || e));
-    load();
-  }
+/* ===================================================================
+   FILE D'ATTENTE D'ENVOI (outbox) : plus aucune saisie perdue hors ligne ou lors d'un changement de réseau.
+   Chaque écriture est d'abord rangée sur l'iPhone (localStorage), puis envoyée au Sheet dans l'ordre, avec nouvelles tentatives.
+   Une opération ne quitte la file qu'une fois confirmée par le Sheet. Toutes les écritures sont des « upserts » par id :
+   renvoyer une opération déjà reçue ne crée pas de doublon.
+   Tant que la file n'est pas vide, load() ne remplace JAMAIS les données locales par celles du Sheet.
+   =================================================================== */
+const OB_KEY = "dg_outbox", OB_DEAD = "dg_outbox_err";
+let OB = [], OBD = [], OB_SEQ = 0, obRun = null, obTimer = 0;
+try { OB = JSON.parse(localStorage.getItem(OB_KEY)) || []; } catch (e) { OB = []; }
+try { OBD = JSON.parse(localStorage.getItem(OB_DEAD)) || []; } catch (e) { OBD = []; }
+function obSave() { try { localStorage.setItem(OB_KEY, JSON.stringify(OB)); localStorage.setItem(OB_DEAD, JSON.stringify(OBD)); } catch (e) {} }
+const obPending = () => OB.length;
+function sync(fn, ...a) {
+  OB.push({ q: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), fn, a, n: 0 });
+  OB_SEQ++;
+  obSave();
+  cacheSave();
+  obFlush();
+  return Promise.resolve();
 }
+function obLater(n) {
+  clearTimeout(obTimer);
+  obTimer = setTimeout(obFlush, Math.min(60000, 2000 * Math.pow(2, Math.min(n, 5))));
+}
+async function obFlush() {
+  if (obRun) return obRun;
+  if (!OB.length || !CFG()) { obUi(); return; }
+  obRun = (async () => {
+    let share = false;
+    while (OB.length) {
+      const op = OB[0];
+      try {
+        await api(op.fn, ...op.a);
+        OB.shift(); obSave();
+        if (/^(saveTransaction|saveExpense|saveItem|saveGoal|setDeleted)$/.test(op.fn)) share = true;
+      } catch (e) {
+        op.n = (op.n || 0) + 1; op.err = String(e.message || e).slice(0, 160); op.srv = !!e.srv;
+        if (e.srv && /Jeton/.test(op.err)) { obSave(); obUi(); break; }
+        /* Refus du Sheet (et non coupure réseau) répété : l'opération est mise de côté pour ne pas bloquer les suivantes. */
+        if (e.srv && op.n >= 3) { OBD.push(OB.shift()); obSave(); toast(L("Une modification a été refusée par le Sheet : voir Réglages > Synchronisation", "A change was refused by the Sheet: see Settings > Sync")); continue; }
+        obSave(); obLater(op.n); break;
+      }
+    }
+    if (share) shareSoon();
+    obUi();
+  })();
+  try { await obRun; } finally { obRun = null; }
+}
+/* Repère discret : nombre de modifications en attente (accueil) */
+function obUi() {
+  const n = OB.length + OBD.length, el = document.getElementById("obp");
+  if (el) { el.style.display = n ? "" : "none"; el.textContent = OBD.length ? L(`${OBD.length} modification(s) refusée(s) · voir`, `${OBD.length} change(s) refused · see`) : L(`${OB.length} modification${OB.length > 1 ? "s" : ""} en attente d’envoi`, `${OB.length} change${OB.length > 1 ? "s" : ""} waiting to be sent`); el.classList.toggle("bad", !!OBD.length); }
+  const st = document.getElementById("obst");
+  if (st) st.innerHTML = obStatusHtml();
+}
+function obStatusHtml() {
+  if (!OB.length && !OBD.length) return `<span style="color:var(--c-rev);font-weight:600">${L("Tout est enregistré dans le Sheet", "Everything is saved in the Sheet")}</span>`;
+  const last = OB[0] && OB[0].err ? ` · ${esc(OB[0].err)}` : "";
+  return (OB.length ? `<span>${L(`${OB.length} modification${OB.length > 1 ? "s" : ""} gardée${OB.length > 1 ? "s" : ""} sur ce téléphone, en attente d’envoi`, `${OB.length} change${OB.length > 1 ? "s" : ""} kept on this phone, waiting to be sent`)}${last}</span>` : "")
+    + (OBD.length ? `<span style="display:block;color:var(--rd);margin-top:4px">${L(`${OBD.length} refusée(s) par le Sheet`, `${OBD.length} refused by the Sheet`)} : ${esc(OBD[0].err || "")}</span>` : "");
+}
+window.addEventListener("online", () => { obFlush(); });
+setInterval(() => { if (OB.length && !document.hidden) obFlush(); }, 30000);
 
 function toast(m, undo) {
   const t = $("#toast");
@@ -3841,6 +3911,7 @@ function accueil() {
   S.cp = 0;
   const card = (t, v, k, extra, badge, cls) => `<button class="hcard ${cls || ""}" data-a="hgo" data-t="${k}"><div class="hct">${t}</div><div class="hcv"><span class="am2">${dot(v)}</span>${CHEVR}${badge || ""}</div>${extra || ""}</button>`;
   return `<div class="hmx ${S.hide ? "hid" : ""}"><div class="hbar"><button class="hbtn" data-a="hide" aria-label="${S.hide ? "Afficher" : "Masquer"} les montants">${SVG(S.hide ? EYEOFF : EYE)}</button><div class="hbr"><button class="hbtn dark" data-a="zbb" aria-label="Plan d\u2019allocation ZBB">${ZBBICO}${h.un > 0 ? '<i class="dotb"></i>' : ""}</button><button class="hbtn" data-a="gear" aria-label="R\xE9glages">${SVG(IC.gear)}</button></div></div>
+  <button id="obp" class="obp${OBD.length ? " bad" : ""}" data-a="obgo" style="${OB.length + OBD.length ? "" : "display:none"}">${OBD.length ? L(`${OBD.length} modification(s) refusée(s) · voir`, `${OBD.length} change(s) refused · see`) : L(`${OB.length} modification${OB.length > 1 ? "s" : ""} en attente d’envoi`, `${OB.length} change${OB.length > 1 ? "s" : ""} waiting to be sent`)}</button>
   ${calcBilan()}
   ${dayCard()}
   <div class="hpickw"><button class="hpill" data-a="hsel">${HL[hk] || "D\xE9penses"}${SVG(CHEV)}</button></div>
@@ -4303,7 +4374,7 @@ function calcCard() {
   const c = dayCalc(), s = c.s;
   let open = true;
   try { open = localStorage.getItem("dg_cco") !== "0"; } catch (e) {}
-  const head = `<div class="cl-h"><span>${esc(c.month)}</span><span class="cl-hr"><span class="cl-chip">${calcDays(c.days)}</span><button class="cl-tog" data-a="cctog" aria-expanded="${open}" aria-label="${L("Replier ou déplier", "Collapse or expand")}">${bi("right")}</button></span></div>`;
+  const head = `<div class="cl-h"><span>${esc(c.month)}</span><span class="cl-hr"><span class="cl-chip">${calcDays(c.days)}</span><button class="cl-tog" data-a="cctog" aria-expanded="${open}" aria-label="${L("Replier ou déplier", "Collapse or expand")}">${bi("down")}</button></span></div>`;
   if (c.noAcc) return `<div class="calc"><div class="cl-h"><span>${esc(c.month)}</span><span class="cl-chip">${calcDays(c.days)}</span></div>
     <p class="cl-sub" style="margin:8px 0 14px">${L("Ajoute tes comptes et leur solde : le calculateur te dira chaque jour combien tu peux dépenser.", "Add your accounts and their balance: the calculator will tell you each day how much you can spend.")}</p>
     <button class="cl-cta" data-a="addAcc">+ ${L("Ajouter un compte", "Add an account")}</button></div>`;
@@ -4336,7 +4407,7 @@ function calcBilan() {
     + row("÷", L("Jours restants", "Days left"), c.days)
     + (c.depToday ? row("=", L("Budget du jour", "Daily budget"), dot(c.perDay)) + row("−", L("Déjà dépensé aujourd’hui", "Already spent today"), dot(c.depToday)) : "")
     + row("=", L("Disponible aujourd’hui", "Safe to spend today"), dot(c.todayLeft), "hl2" + (c.over ? " rd" : ""));
-  return `<div class="daycard cbil${open ? " open" : ""}" id="cbil"><button class="dc-top" data-a="cbtog" aria-expanded="${open}" aria-controls="cbb"><span class="dc-t"><small>${L("Calcul du jour", "Today’s calculation")} · ${esc(dayLabel())}</small><b><span class="am2">${dot(c.todayLeft)}</span> <span class="cb-cur">${esc(S.set.devise)}</span></b><em class="cb-why">${L("à dépenser aujourd’hui, après tes engagements", "to spend today, after your commitments")}${c.byBud ? L(" et dans ton budget", " and within your budget") : ""}</em></span><span class="dc-ch cb-ch">${bi("right")}</span></button>
+  return `<div class="daycard cbil${open ? " open" : ""}" id="cbil"><button class="dc-top" data-a="cbtog" aria-expanded="${open}" aria-controls="cbb"><span class="dc-t"><small>${L("Calcul du jour", "Today’s calculation")} · ${esc(dayLabel())}</small><b><span class="am2">${dot(c.todayLeft)}</span> <span class="cb-cur">${esc(S.set.devise)}</span></b><em class="cb-why">${L("à dépenser aujourd’hui, après tes engagements", "to spend today, after your commitments")}${c.byBud ? L(" et dans ton budget", " and within your budget") : ""}</em></span><span class="dc-ch">${bi("down")}</span></button>
     <div class="dc-body" id="cbb"><div class="dc-in"><div class="cb-box">${rows}</div>${c.over ? `<p class="cl-sub rd" style="margin:8px 4px 0">${L(`Tu as dépassé ton budget du jour de ${mdot(c.over)} : il sera réparti sur les jours restants.`, `You went over today’s budget by ${mdot(c.over)}: it will be spread over the remaining days.`)}</p>` : ""}<button class="cl-cta" data-a="sts" style="margin-top:10px">${L("Voir le détail des engagements", "See the commitments in detail")} →</button></div></div></div>`;
 }
 function forecastEvents() {
@@ -4696,15 +4767,43 @@ function shareView(P, live) {
   let sent = "";
   try { sent = LIVE && localStorage.getItem("dg_msg_" + LIVE.id) || ""; } catch (e) {}
   const cta = (P.t === "d" || P.t === "s" || P.t === "f") && LIVE && LIVE.url ? `<button class="pb" id="mvo" style="width:100%;margin-top:4px;font-size:14px;padding-left:10px;padding-right:10px;white-space:nowrap">${P.t === "f" ? L("Demander une dépense ou un retrait…", "Ask for a spend or a withdrawal…") : P.t === "s" ? L("Proposer une course…", "Suggest an item…") : P.c ? L("Rembourser ou régler…", "Repay or settle…") : L("Réclamer le reste ou autre chose…", "Claim the rest or something else…")}</button>${sent ? `<p class="zfoot">${L("Dernier message envoyé le", "Last message sent on")} ${fdate(sent)}</p>` : ""}` : "";
+  const keep = $("#cv_t") ? { t: $("#cv_t").value, w: $("#cv_w") ? $("#cv_w").value : "", f: document.activeElement && document.activeElement.id } : null;
+  let myName = "";
+  try { myName = localStorage.getItem("dg_name") || ""; } catch (e) {}
+  const owner = P.f ? esc(P.f) : L("ton contact", "your contact"), cvOn = LIVE && LIVE.url && live !== false;
+  const conv = cvOn ? `<div class="sx" style="margin-top:18px"><span>${L(`Échanges avec ${owner}`, `Messages with ${owner}`)}</span><span>${(P.cv || []).length || ""}</span></div>
+    <div class="cvw" id="cvw">${filHtml(P.cv || [], "them", { me: P.f || L("Réponse", "Reply"), them: L("Toi", "You") }, { empty: L(`Écris à ${owner} : ta note et ses réponses apparaîtront ici.`, `Write to ${owner}: your note and their replies will show here.`) })}</div>
+    <div class="box">${myName ? "" : `<div class="kv"><span>${L("Ton prénom", "Your name")}</span><input id="cv_w" maxlength="40"></div>`}<textarea id="cv_t" rows="2" maxlength="300" placeholder="${L("Écrire un message…", "Write a message…")}" style="width:100%;background:transparent;border:0;color:inherit;font:inherit;font-size:16px;padding:12px 14px;resize:none;box-sizing:border-box"></textarea></div>
+    <p id="cv_st" class="zfoot" style="display:none;color:var(--rd);font-weight:600"></p>
+    <button class="pp" id="cv_ok" style="width:100%">${L("Envoyer", "Send")}</button>
+    <p class="zfoot">${L("Visible par toute personne qui a ce lien, tant que le partage est actif.", "Visible to anyone with this link while sharing is on.")}</p>` : "";
   $("#app").innerHTML = `<div class="shv"><small>${L("Suivi partagé", "Shared tracker")}</small><h2>${title}</h2><p class="ss" style="text-align:left;margin:-6px 0 14px">${sub}</p>
     <div class="pcard"><div style="font-size:24px;font-weight:700">${big || `${dot(P.p)} <span style="font-size:14px;opacity:.6">/ ${m(P.a)}</span>`}</div><div class="prt"><i style="width:${pct}%;background:var(--c1)"></i></div><div class="psub">${prog}</div></div>
     <div class="box">${rows}</div>
     <p class="zfoot">${foot}</p>
     ${cta}${P.t === "f" && LIVE && LIVE.url ? `<button class="pb" id="mvs" style="width:100%;margin-top:8px;font-size:14px;padding-left:10px;padding-right:10px;white-space:nowrap">${L("Proposer une liste de courses…", "Suggest a shopping list…")}</button>` : ""}
+    ${conv}
     ${CFG() ? `<button class="pb" id="shx" style="width:100%">${L("Ouvrir mon app", "Open my app")}</button>` : ""}</div>`;
   if ($("#shx")) $("#shx").onclick = () => { location.hash = ""; location.reload(); };
   if ($("#mvo")) $("#mvo").onclick = () => (P.t === "s" ? propSheet(P) : P.t === "f" ? askSheet(P) : msgSheet(P));
   if ($("#mvs")) $("#mvs").onclick = () => fshopSheet(P);
+  if (keep) { $("#cv_t").value = keep.t; if ($("#cv_w")) $("#cv_w").value = keep.w; if (keep.f && $("#" + keep.f)) $("#" + keep.f).focus(); }
+  const w = $("#cvw"); if (w && !keep) w.scrollTop = w.scrollHeight;
+  if ($("#cv_ok")) $("#cv_ok").onclick = async () => {
+    const btn = $("#cv_ok"), st = $("#cv_st"), t = $("#cv_t").value.trim().slice(0, 300), nm = ($("#cv_w") ? $("#cv_w").value : myName).trim().slice(0, 40);
+    st.style.display = "none";
+    if (!t) { st.textContent = L("Écris ton message.", "Write your message."); st.style.display = "block"; return; }
+    btn.disabled = true; btn.textContent = L("Envoi…", "Sending…");
+    const r = await msgPost("&k=chat&a=0&t=0&n=" + encodeURIComponent(t) + "&w=" + encodeURIComponent(nm));
+    btn.disabled = false; btn.textContent = L("Envoyer", "Send");
+    if (!r.ok) { st.textContent = r.err; st.style.display = "block"; return; }
+    try { if (nm) localStorage.setItem("dg_name", nm); localStorage.setItem("dg_msg_" + LIVE.id, today()); } catch (e) {}
+    $("#cv_t").value = "";
+    P.cv = (P.cv || []).concat([{ i: "tmp" + Date.now(), w: "t", k: "chat", t, n: nm, d: rcNow() }]);
+    shareView(P, live);
+    const w2 = $("#cvw"); if (w2) w2.scrollTop = w2.scrollHeight;
+    toast(L("Message envoyé", "Message sent"));
+  };
 }
 
 /* ===================================================================
@@ -4872,6 +4971,7 @@ function shareLiveSheet(rec) {
     ${qr ? `<div class="qrb">${qr}</div>` : ""}
     <p class="zfoot">${rec.vues ? L(`Consulté ${rec.vues} fois`, `Viewed ${rec.vues} times`) + (rec.vuLe ? " · " + L("dernière fois le ", "last on ") + fdate(String(rec.vuLe).slice(0, 10)) : "") : L("Pas encore consulté", "Not viewed yet")}</p>
     <div class="two"><button class="pb" id="shc">${L("Copier", "Copy")}</button>${navigator.share ? `<button class="pp" id="shn">${L("Envoyer", "Send")}</button>` : ""}</div>
+    <button class="inl" data-a="chatopen" data-id="${rec.id}">${L("Échanges sur ce lien", "Exchanges on this link")}${(rec.fil || []).length ? " · " + rec.fil.length : ""} →</button>
     <button class="lk" id="shx2" style="color:var(--rd)">${L("Arrêter le partage", "Stop sharing")}</button>`);
   $("#shc").onclick = async () => { try { await navigator.clipboard.writeText(url); toast(L("Lien copié", "Link copied")); } catch (e) { toast(L("Copie impossible : utilise Envoyer", "Copy failed: use Send")); } };
   if ($("#shn")) $("#shn").onclick = () => navigator.share({ url }).catch(() => {});
@@ -4977,6 +5077,7 @@ function msgHead(m, t) {
   if (m.kind === "fundshop") { const n = fshopItems(m).length; return [`${who} te demande ${n} course${n > 1 ? "s" : ""} avec son argent`, `${who} asks you for ${n} item${n > 1 ? "s" : ""} with their money`]; }
   if (m.kind === "shop") { const w = noLrm(m.nom) || L("Quelqu’un", "Someone"), n = noLrm(m.note); return [`${w} propose : ${n}`, `${w} suggests: ${n}`]; }
   if (m.kind === "reopen") return [`${who} demande un nouveau lien de partage`, `${who} asks for a new share link`];
+  if (m.kind === "chat") return [`${who} t’a écrit`, `${who} wrote to you`];
   const amt = m.total && t.kind === "d" ? st(itemOf(t.id)).reste : m.montant, what = m.total ? [`la totalité (${mdot(amt)})`, `everything (${mdot(amt)})`] : [mdot(amt), mdot(amt)];
   return m.kind === "claim" ? [`${who} souhaite recevoir ${what[0]}`, `${who} would like to receive ${what[1]}`] : [`${who} indique avoir réglé ${what[0]}`, `${who} says they settled ${what[1]}`];
 }
@@ -5019,6 +5120,76 @@ function msgDelSeen() {
   if (!confirm(L(`Supprimer ${g.length > 1 ? "les " + g.length + " messages déjà consultés" : "le message déjà consulté"} ? Cette action est définitive.`, `Delete ${g.length > 1 ? "the " + g.length + " messages already seen" : "the message already seen"}? This cannot be undone.`))) return;
   g.forEach(msgDrop); render(); msgListSheet();
   toast(L(`${g.length} message${g.length > 1 ? "s" : ""} supprimé${g.length > 1 ? "s" : ""}`, `${g.length} message${g.length > 1 ? "s" : ""} deleted`));
+}
+
+/* ===================================================================
+   FIL D'ÉCHANGES D'UN PARTAGE : mini-conversation visible sur le lien tant qu'il est actif.
+   Stocké avec le partage (colonne « fil » de Shares), indépendant des messages : traiter ou supprimer un message n'efface pas l'échange.
+   Entrée : { i, w: "t" (destinataire) | "m" (moi), k, a, x, t, n, r, d }
+   =================================================================== */
+const shRec = (id) => (S.sh || []).find((x) => x.id === id);
+const filOf = (id) => (shRec(id) || {}).fil || [];
+/* Texte d'un échange : un message du destinataire est résumé selon son type */
+function filText(e, mine) {
+  if (e.w === "m" || e.k === "chat" || !e.k) return { h: "", t: noLrm(e.t) };
+  const amt = +e.a > 0 ? mdot(+e.a) : "", note = noLrm(e.t);
+  const H = {
+    pay: mine ? L(`J’ai réglé ${e.x ? "la totalité" : amt}`, `I settled ${e.x ? "everything" : amt}`) : L(`A réglé ${e.x ? "la totalité" : amt}`, `Settled ${e.x ? "everything" : amt}`),
+    claim: mine ? L(`Je souhaite recevoir ${e.x ? "la totalité" : amt}`, `I would like to receive ${e.x ? "everything" : amt}`) : L(`Souhaite recevoir ${e.x ? "la totalité" : amt}`, `Would like to receive ${e.x ? "everything" : amt}`),
+    fundask: e.x ? L("Demande de retirer tout l’argent", "Request to withdraw all the money") : L(`Demande de ${amt}`, `Request for ${amt}`),
+    fundshop: L("Liste de courses", "Shopping list"),
+    shop: L("Proposition de course", "Item suggestion")
+  };
+  return { h: H[e.k] || "", t: e.k === "fundshop" ? note.split(/\s*;\s*/).filter(Boolean).join(", ") : e.k === "shop" && +e.a > 1 ? note + " ×" + e.a : note };
+}
+const filWhen = (d) => { const x = String(d || ""); return x.length >= 16 ? fdate(x.slice(0, 10)) + " · " + x.slice(11, 16) : x ? fdate(x.slice(0, 10)) : ""; };
+/* side : "me" = vu depuis l'app (mes réponses à droite), "them" = vu depuis le lien (ses messages à droite) */
+function filHtml(fil, side, names, opts) {
+  const o = opts || {}, list = o.last ? fil.slice(-o.last) : fil;
+  if (!list.length) return `<p class="cv-empty">${o.empty || L("Aucun échange pour l’instant.", "No exchange yet.")}</p>`;
+  return `<div class="cv">${o.last && fil.length > o.last ? `<p class="cv-more">${L(`${fil.length - o.last} échange(s) plus ancien(s)`, `${fil.length - o.last} older exchange(s)`)}</p>` : ""}${list.map((e) => {
+    const right = side === "me" ? e.w === "m" : e.w === "t", x = filText(e, side === "them"), who = e.w === "m" ? names.me : noLrm(e.n) || names.them;
+    return `<div class="cv-r ${right ? "r" : "l"}"><div class="cv-b ${e.w === "m" ? "me" : "th"}">${x.h ? `<b>${esc(x.h)}</b>` : ""}${x.t ? `<span>${esc(x.t)}</span>` : ""}</div>
+      <small>${esc(who || "")}${who ? " · " : ""}${filWhen(e.d)}${o.del && e.w === "m" ? ` · <button class="cv-del" data-a="chatdel" data-id="${o.del}:${e.i}">${L("Retirer", "Remove")}</button>` : ""}</small></div>`;
+  }).join("")}</div>`;
+}
+/* App : conversation complète d'un partage, avec saisie */
+function chatSheet(shareId, msgId) {
+  const rec = shRec(shareId);
+  if (!rec) return toast(L("Ce partage est arrêté : il ne verrait plus tes réponses.", "This share is stopped: they would not see your replies."));
+  const P = (() => { try { return sharePayload(rec.ref); } catch (e) { return null; } })(), them = (P && P.n) || L("ton contact", "your contact");
+  sheet(`<h3 class="st">${L("Échanges", "Messages")} · ${esc(them)}</h3><p class="ss">${L("Ce que tu écris ici apparaît sur son lien en direct, tant que le partage est actif. Toute personne qui a ce lien peut le lire.", "What you write here shows on their live link while sharing is on. Anyone with this link can read it.")}</p>
+    <div class="cvw" id="cvw">${filHtml(rec.fil || [], "me", { me: L("Moi", "Me"), them }, { del: shareId, empty: L("Aucun échange pour l’instant. Écris le premier message.", "No exchange yet. Write the first message.") })}</div>
+    ${replyBox()}
+    <div class="two"><button class="pb" data-a="${msgId ? "msgopen" : "close"}" ${msgId ? `data-id="${msgId}"` : ""}>${msgId ? L("Retour", "Back") : L("Fermer", "Close")}</button><button class="pp" id="rp_ok">${L("Envoyer", "Send")}</button></div>`);
+  replyWire(shareId, msgId || "", () => chatSheet(shareId, msgId));
+  const w = $("#cvw"); if (w) w.scrollTop = w.scrollHeight;
+}
+const REPLY_QUICK = () => [L("Bien reçu, merci !", "Received, thank you!"), L("C’est noté, je m’en occupe.", "Noted, I’m on it."), L("C’est fait.", "Done."), L("Je te rappelle.", "I’ll call you back.")];
+const replyBox = () => `<div class="chips rp-q">${REPLY_QUICK().map((q) => `<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+  <div class="box"><textarea id="rp_t" rows="3" maxlength="500" placeholder="${L("Ta réponse…", "Your reply…")}" style="width:100%;background:transparent;border:0;color:inherit;font:inherit;font-size:16px;padding:12px 14px;resize:none;box-sizing:border-box"></textarea></div>`;
+function replyWire(shareId, msgId, after) {
+  document.querySelectorAll(".rp-q .chip").forEach((c) => (c.onclick = () => { const t = $("#rp_t"); t.value = c.dataset.q; t.focus(); }));
+  $("#rp_ok").onclick = () => {
+    const t = $("#rp_t").value.trim().slice(0, 500), rec = shRec(shareId);
+    if (!t) return toast(L("Écris ta réponse", "Write your reply"));
+    if (!rec) return toast(L("Ce partage est arrêté.", "This share is stopped."));
+    const e = { i: rndId().slice(0, 12), w: "m", r: msgId, t, d: rcNow() };
+    rec.fil = (rec.fil || []).concat([e]).slice(-60);
+    sync("replyMsg", shareId, msgId, t, e.i);
+    const m = msgId && (S.ms || []).find((x) => x.id === msgId);
+    if (m && m.kind === "chat") msgDone(m);
+    render();
+    toast(L("Réponse envoyée · visible sur son lien", "Reply sent · visible on their link"));
+    after();
+  };
+}
+function chatDel(key) {
+  const [sid, eid] = String(key).split(":"), rec = shRec(sid);
+  if (!rec || !confirm(L("Retirer cette réponse de son lien ?", "Remove this reply from their link?"))) return;
+  rec.fil = (rec.fil || []).filter((x) => x.i !== eid);
+  sync("filDel", sid, eid);
+  chatSheet(sid);
 }
 
 /* côté destinataire : envoi + retour toujours visible dans la page ou la feuille */
@@ -5116,6 +5287,7 @@ async function pollMsgs() {
     const r = await api("getMessages"), fresh = (r || []).filter((m) => !MS_GONE.has(m.id) && !(S.ms || []).some((x) => x.id === m.id));
     if (!fresh.length) return;
     S.ms = (S.ms || []).concat(fresh);
+    fresh.forEach((m) => { const rec = shRec(m.shareId); if (rec && m.kind !== "reopen" && !(rec.fil || []).some((x) => x.i === m.id)) rec.fil = (rec.fil || []).concat([{ i: m.id, w: "t", k: m.kind, a: m.montant, x: m.total, t: m.note, n: m.nom, d: m.creeLe }]).slice(-60); });
     const f = fresh.find((m) => msgTarget(m));
     if (f) toast(L("Nouveau message", "New message") + " · " + LA(msgLine(f, msgTarget(f))).slice(0, 70));
     if (S.tab === "home" || S.tab === "shop") render();
@@ -5147,7 +5319,8 @@ const MSG_ICO = {
   claim: '<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>',
   reopen: '<path d="M10 14a4 4 0 005.7 0l2.6-2.6a4 4 0 00-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 00-5.7 0L5.7 12.6a4 4 0 005.7 5.7l1.1-1.1"/>',
   shop: '<circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 10.5h9.6L19.5 8H6.2"/>',
-  fundask: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'
+  fundask: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  chat: '<path d="M4 5.5A1.5 1.5 0 015.5 4h13A1.5 1.5 0 0120 5.5v9a1.5 1.5 0 01-1.5 1.5H9l-5 4z"/>'
 };
 function msgCardRow(m, isNew) {
   const t = msgTarget(m), note = noLrm(m.note), chip = isNew ? `<span class="mc-s n">${L("Nouveau", "New")}</span>` : `<span class="mc-s">${m.traite ? L("Traité", "Handled") : L("À traiter", "To handle")}</span>`;
@@ -5171,14 +5344,19 @@ function msgDetail(id) {
   const m = (S.ms || []).find((x) => x.id === id), t = m && msgTarget(m);
   if (!m || !t) return msgListSheet();
   setTimeout(() => { S.msOpen = id; if (!m.lu) { m.lu = true; sync("saveMessage", { id: m.id, lu: true }); } render(); }, 0);
-  const note = noLrm(m.note), nm = noLrm(m.nom), act = m.kind === "fundask" ? L("Sa dépense", "Their spend") : m.kind === "fundshop" ? L("Valider la liste", "Approve the list") : m.kind === "reopen" ? L("Repartager", "Share again") : m.kind === "claim" ? L("Régler", "Pay") : m.kind === "shop" ? L("Ajouter", "Add") : L("Enregistrer", "Record");
+  const note = noLrm(m.note), nm = noLrm(m.nom), act = m.kind === "chat" ? L("Répondre", "Reply") : m.kind === "fundask" ? L("Sa dépense", "Their spend") : m.kind === "fundshop" ? L("Valider la liste", "Approve the list") : m.kind === "reopen" ? L("Repartager", "Share again") : m.kind === "claim" ? L("Régler", "Pay") : m.kind === "shop" ? L("Ajouter", "Add") : L("Enregistrer", "Record");
+  const rec = shRec(m.shareId), fil = rec ? rec.fil || [] : [];
+  const conv = rec && fil.length > 1 ? `<div class="sx" style="margin-top:6px"><span>${L("Échanges sur son lien", "Exchanges on their link")}</span><span>${fil.length}</span></div><div class="cvw sm">${filHtml(fil, "me", { me: L("Moi", "Me"), them: nm || t.nom }, { last: 4 })}</div>` : "";
+  const rep = rec ? `<button class="inl" data-a="msgrep" data-id="${m.id}">${L("Répondre sur son lien", "Reply on their link")}${fil.length > 1 ? " · " + L("voir tout", "see all") : ""} →</button>` : `<p class="zfoot" style="text-align:left">${L("Partage arrêté : impossible de lui répondre depuis le lien.", "Sharing stopped: you can no longer reply on the link.")}</p>`;
   const go = t.kind === "f" ? L("Voir son argent", "See their money") : t.kind === "d" ? L("Voir la dette", "View the debt") : t.kind === "g" ? L("Voir l’objectif", "View the goal") : L("Voir les courses", "View shopping");
   sheet(`<h3 class="st">${esc(LA(msgHead(m, t)))}</h3><p class="ss">${nm ? esc(nm) + " · " : ""}${msgWhen(m)}${m.traite ? " · " + L("traité", "handled") : ""}</p>
     ${note && m.kind !== "shop" && m.kind !== "fundshop" ? `<div class="box" style="padding:14px 16px"><p style="margin:0;white-space:pre-wrap;text-align:left">${esc(note)}</p></div>` : ""}
     ${m.kind === "shop" && m.montant > 1 ? `<div class="box"><div class="kv"><span>${L("Quantité", "Quantity")}</span><b>${m.montant}</b></div></div>` : ""}
     ${m.kind === "fundshop" ? `<div class="box">${fshopItems(m).map((x) => `<div class="kv"><span>${esc(x)}</span></div>`).join("")}</div><p class="zfoot" style="text-align:left">${L("Validées, ces courses vont dans ta liste. Quand tu les coches, le prix est dépensé sur son argent : ce n’est pas ta dépense et ça ne devient pas une dette.", "Once approved, these go into your list. When you tick them, the price is spent from their money: not your expense and not a debt.")}</p>` : ""}
     ${m.kind === "fundask" && !m.traite ? `<button class="inl" data-a="msgret" data-id="${m.id}">${L("Lui remettre de l’argent", "Give them money")} →</button>` : ""}
-    <button class="inl" data-a="msgview" data-id="${m.id}">${go} →</button>
+    ${conv}
+    ${m.kind === "chat" ? "" : rep}
+    ${m.kind === "chat" ? "" : `<button class="inl" data-a="msgview" data-id="${m.id}">${go} →</button>`}
     <div class="two">${m.traite ? `<button class="pb" data-a="msglist">${L("Retour", "Back")}</button>` : `<button class="pb" data-a="msgskip2" data-id="${m.id}">${L("Ignorer", "Dismiss")}</button><button class="pp" data-a="msgact" data-id="${m.id}">${act}</button>`}</div>
     ${m.traite ? "" : `<button class="lk" data-a="msglist" style="color:var(--mu)">${L("Retour aux messages", "Back to messages")}</button><button class="lk" data-a="msgdel" data-id="${m.id}">${L("Supprimer ce message", "Delete this message")}</button>`}`);
 }
@@ -5267,6 +5445,7 @@ function shopAddFrom(m) {
 }
 function msgAct(m) {
   const i = msgItem(m);
+  if (m.kind === "chat") return chatSheet(m.shareId, m.id);
   if (m.kind === "fundask") { const f = cfGet(msgTarget(m).id); msgDone(m); render(); return cfMove(f.id, "beh", { amount: m.total ? Math.max(0, cfData(f).held) : m.montant, note: noLrm(m.note) }); }
   if (m.kind === "fundshop") { fshopApprove(m, msgTarget(m).id); return msgListSheet(); }
   if (m.kind === "shop") { shopAddFrom(m); return msgListSheet(); }
@@ -6542,7 +6721,9 @@ function unbuy(id, silent) {
 
 function setTab() {
   const th = S.set.theme || "auto", opt = (a, v) => a.map((x) => `<option value="${x[0]}" ${String(x[0]) === String(v) ? "selected" : ""}>${x[1]}</option>`).join("");
-  return `<div class="hl" style="margin-top:0">Profil</div><div class="box"><div class="kv"><span>Pr\xE9nom</span><input id="s_nom" placeholder="Optionnel" value="${esc(S.set.nom)}"></div><div class="kv"><span>Devise</span><select id="f_dev">${opt(["FCFA", "\u20AC", "$", "\xA3"].map((d) => [d, d]), S.set.devise)}</select></div><div class="kv"><span>Langue</span><select id="s_lang">${opt([["fr", "Fran\xE7ais"], ["en", "English"]], S.set.lang || "fr")}</select></div></div>
+  return `<div class="hl" style="margin-top:0">${L("Synchronisation", "Sync")}</div><div class="box"><div class="kv" style="align-items:flex-start"><span id="obst" style="flex:1;font-size:14px;line-height:1.4">${obStatusHtml()}</span></div></div>
+  ${OB.length ? `<button class="inl" data-a="obnow">${L("Envoyer maintenant", "Send now")} →</button>` : ""}${OBD.length ? `<div class="two"><button class="pb" data-a="obdrop">${L("Abandonner les refusées", "Discard refused")}</button><button class="pp" data-a="obretry">${L("Réessayer", "Retry")}</button></div>` : ""}
+  <div class="hl">Profil</div><div class="box"><div class="kv"><span>Pr\xE9nom</span><input id="s_nom" placeholder="Optionnel" value="${esc(S.set.nom)}"></div><div class="kv"><span>Devise</span><select id="f_dev">${opt(["FCFA", "\u20AC", "$", "\xA3"].map((d) => [d, d]), S.set.devise)}</select></div><div class="kv"><span>Langue</span><select id="s_lang">${opt([["fr", "Fran\xE7ais"], ["en", "English"]], S.set.lang || "fr")}</select></div></div>
   <div class="hl">Apparence</div><div class="seg">${[["auto", "Auto"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `<button class="${th === k ? "on" : ""}" data-a="theme" data-t="${k}">${l}</button>`).join("")}</div>
   <div class="hl">Habitudes</div><div class="box"><div class="kv"><span>${L("Point du jour au lancement", "Daily brief at launch")}</span><select id="s_brief">${opt([["launch", L("À chaque lancement", "Every launch")], ["daily", L("Une fois par jour", "Once a day")], ["off", L("Jamais", "Never")]], S.set.brief || "launch")}</select></div><div class="kv"><span>${L("Écran de veille (accueil)", "Screensaver (home)")}</span><select id="s_idle">${opt([["8", "8 s"], ["10", "10 s"], ["15", "15 s"], ["30", "30 s"], ["60", "1 min"], ["off", L("Jamais", "Never")]], S.set.idle || "10")}</select></div><div class="kv"><span>Moyen de paiement par d\xE9faut</span><select id="s_moy">${opt(Object.entries(MOY), S.set.moyen || "ESPECES")}</select></div><div class="kv"><span>Compte par d\xE9faut</span><select id="s_cpt">${opt([["", "Aucun"], ...S.acc.map((a) => [a.id, a.nom])], S.set.compteDef || "")}</select></div><div class="kv"><span>Signaler une \xE9ch\xE9ance</span><select id="s_soon">${opt([3, 5, 7, 10, 15].map((n) => [n, n + " j avant"]), S.set.soonDays || 7)}</select></div></div>
   <div class="hl">D\xE9penses</div><div class="box"><div class="kv"><span>Budget mensuel</span><input id="s_bud" type="number" inputmode="decimal" placeholder="0" value="${S.set.budget || ""}"></div></div><div class="hl">R\xE8gles financi\xE8res</div><div class="box">${(() => { const R = Engine.rules(S); return `<div class="kv"><span>D\xEEme (%)</span><input id="s_rdime" type="number" inputmode="decimal" value="${Math.round(R.dime * 100)}"></div><div class="kv"><span>\xC9pargne obligatoire (%)</span><input id="s_repa" type="number" inputmode="decimal" value="${Math.round(R.epargne * 100)}"></div><div class="kv"><span>Loisirs et impr\xE9vus (%)</span><input id="s_rlois" type="number" inputmode="decimal" value="${Math.round(R.loisirs * 100)}"></div><div class="kv"><span>Fonds d\u2019urgence (cible)</span><input id="s_rfond" type="number" inputmode="decimal" value="${R.fonds}"></div>`; })()}</div><div class="hl">Op\xE9rations r\xE9currentes</div><div class="box"><div class="kv"><span>${S.rc.filter((r) => r.actif).length} active(s)</span><button data-a="rcmanage" style="font-weight:600">G\xE9rer</button></div></div><div class="hl">Donn\xE9es</div><div class="box"><div class="kv"><span>V\xE9rifier la coh\xE9rence</span><button data-a="integrity" style="font-weight:600">Lancer</button></div></div><div class="hl">Connexion</div><div class="box"><div class="kv"><span>Google Sheet</span><button data-a="reset" style="font-weight:600;color:var(--rd)">Modifier</button></div></div><div class="hl">\xC0 propos</div><div class="box"><div class="kv"><span>Dettes \xB7 Cr\xE9ances</span><b>${bySens("DETTE").length} \xB7 ${bySens("CREANCE").length}</b></div><div class="kv"><span>Op\xE9rations enregistr\xE9es</span><b>${S.tx.length}</b></div></div>`;
@@ -6557,7 +6738,7 @@ function applyTheme() {
   de.dataset.theme = d ? "dark" : "light";
   sbSync();
 }
-/* Barre d'état fondue (méthode Kobo) : theme-color = couleur de fond réellement affichée (vue immersive si ouverte, sinon la page),
+/* Barre d'état fondue : theme-color = couleur de fond réellement affichée (vue immersive si ouverte, sinon la page),
    dans le thème de l'app. Appelée à chaque rendu, à l'ouverture/fermeture de la vue immersive et quand l'iPhone change d'apparence. */
 if (typeof matchMedia !== "undefined") { try { const mq = matchMedia("(prefers-color-scheme: dark)"); mq.addEventListener && mq.addEventListener("change", () => { if ((S.set.theme || "auto") === "auto") render(); else sbSync(); }); } catch (e) {} }
 function sbSync() {
@@ -6881,7 +7062,12 @@ document.addEventListener("click", (e) => {
     S.set.theme = D.t;
     render();
     sync("saveSettings", { theme: D.t });
-  } else if (a === "reset") {
+  } else if (a === "obgo") { S.prev = S.tab; S.tab = "set"; render(); scrollTo(0, 0); obFlush(); }
+  else if (a === "obnow") { obFlush().then(() => { render(); toast(OB.length ? L("Toujours pas de réseau : nouvel essai automatique", "Still offline: will retry automatically") : L("Tout est envoyé", "Everything is sent")); }); }
+  else if (a === "obretry") { OB = OBD.concat(OB); OBD = []; OB.forEach((o) => (o.n = 0)); obSave(); obFlush().then(render); }
+  else if (a === "obdrop") { if (confirm(L(`Abandonner ${OBD.length} modification(s) refusée(s) par le Sheet ? Elles ne seront pas enregistrées.`, `Discard ${OBD.length} change(s) refused by the Sheet? They will not be saved.`))) { OBD = []; obSave(); render(); } }
+  else if (a === "reset") {
+    if (OB.length && !confirm(L(`${OB.length} modification(s) ne sont pas encore envoyées au Sheet : elles seront perdues si tu changes de connexion. Continuer ?`, `${OB.length} change(s) are not sent to the Sheet yet: they will be lost if you change the connection. Continue?`))) return;
     if (confirm("Changer la connexion au Google Sheet ?")) {
       localStorage.removeItem("dg_cfg");
       setup();
@@ -7038,6 +7224,9 @@ document.addEventListener("click", (e) => {
   else if (a === "msgret") { const m = S.ms.find((x) => x.id === id), t = m && msgTarget(m); if (t && t.kind === "f") { const f = cfGet(t.id); msgDone(m); render(); cfMove(f.id, "ret", { amount: m.total ? Math.max(0, cfData(f).held) : m.montant, note: noLrm(m.note) }); } }
   else if (a === "msghist") msgListSheet(true);
   else if (a === "msgdel") msgDel(id);
+  else if (a === "msgrep") { const m = S.ms.find((x) => x.id === id); if (m) chatSheet(m.shareId, m.id); }
+  else if (a === "chatopen") chatSheet(id);
+  else if (a === "chatdel") chatDel(id);
   else if (a === "msgdelall") msgDelSeen();
   else if (a === "msgopen") msgDetail(id);
   else if (a === "msgview") { const m = S.ms.find((x) => x.id === id); if (m && msgTarget(m)) msgView(m); }
@@ -7161,7 +7350,15 @@ async function load() {
     }
   }
   try {
-    Object.assign(S, await api("getBootstrap"));
+    await obFlush();
+    if (OB.length) {
+      /* Hors ligne ou réseau instable : on garde les données de ce téléphone, rien n'est écrasé. */
+      S.loaded = 1; render(); obUi();
+      return;
+    }
+    const seq = OB_SEQ, boot = await api("getBootstrap");
+    if (OB.length || seq !== OB_SEQ) { obFlush(); setTimeout(() => { if (!OB.length) load(); }, 1500); return; }
+    Object.assign(S, boot);
     S.tr = S.tr || [];
     S.al = (S.al || []).map(normAl);
     S.rc = (S.rc || []).map(normRc);
@@ -7176,7 +7373,7 @@ async function load() {
     maybeBrief();
   } catch (e) {
     if (/Jeton/.test(e.message)) return setup(e.message);
-    if (localStorage.getItem("dg_cache")) { toast("Hors ligne : donn\xE9es en cache"); maybeBrief(); }
+    if (localStorage.getItem("dg_cache")) { S.loaded = 1; render(); toast(L("Hors ligne : tes saisies sont gardées sur ce téléphone et partiront dès le retour du réseau", "Offline: your entries are kept on this phone and will be sent once you are back online")); maybeBrief(); }
     else $("#app").innerHTML = '<div class="empty">' + esc(e.message) + '<br><br><button class="pb" onclick="load()">R\xE9essayer</button></div>';
   }
 }
